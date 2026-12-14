@@ -24,34 +24,24 @@ export default function HomePage() {
       </section>
 
       <div className="bamdark">
-        {/* ---------- Press strip ---------- */}
-        <div className="wrap press">
-          <div className="press-title">
-            Trusted across <b>the network</b>
-          </div>
-          <div className="press-logos">
-            <span>NorthHaul</span>
-            <span>Parcelly</span>
-            <span>CargoOne</span>
-            <span>FleetCo</span>
-            <span>ShipRight</span>
-          </div>
-        </div>
-
         {/* ---------- Big stat ---------- */}
         <div className="bigstat">
           <div className="num">
             2M+
-            <svg viewBox="0 0 440 200" fill="none" aria-hidden="true">
+            <svg viewBox="0 0 460 220" fill="none" aria-hidden="true">
               <path
-                d="M70 112 C40 70 150 44 230 44 C330 44 410 70 405 112 C400 158 300 170 210 168 C110 166 58 150 78 104"
+                d="M60 118 C46 70 152 46 236 46 C348 46 434 74 425 120 C417 172 316 188 216 185 C106 182 46 158 74 102"
                 stroke="var(--lime)"
-                strokeWidth="6"
+                strokeWidth="7"
                 strokeLinecap="round"
               />
             </svg>
           </div>
           <h2>Senders trust us to deliver on time.</h2>
+          <p>
+            We've delivered over 2 million parcels across the network — book in minutes,
+            track every step, and get it there on time.
+          </p>
         </div>
 
         {/* ---------- Services grid ---------- */}
