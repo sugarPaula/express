@@ -130,34 +130,37 @@ export default function HomePage() {
         </section>
       </div>
 
-      {/* ---------- Feature grid (cream) ---------- */}
-      <section className="bamsec bamcream diagbg">
-        <div className="wrap">
-          <div className="whyhead">
-            <h2>Why send with SwiftExpress</h2>
-            <p>Everything your parcel needs — from pickup to doorstep.</p>
+      {/* ---------- Cream panel: feature grid + closing CTA share one background ---------- */}
+      <div className="creamblock">
+        {/* Feature grid */}
+        <section className="bamsec">
+          <div className="wrap">
+            <div className="whyhead">
+              <h2>Why send with SwiftExpress</h2>
+              <p>Everything your parcel needs — from pickup to doorstep.</p>
+            </div>
+            <FeatureGrid />
           </div>
-          <FeatureGrid />
-        </div>
-      </section>
+        </section>
 
-      {/* ---------- Closing CTA ---------- */}
-      <section className="bamcta">
-        <h2>Ready to send your next parcel?</h2>
-        <p>Delivery is more than a package — it's a promise kept. Let's get it there.</p>
-        <div className="cta-row">
-          <Link className="pill-btn pill-dark" href="/send">
-            Create a free account <span className="chev">»</span>
-          </Link>
-          <Link
-            className="pill-btn"
-            href="/track"
-            style={{ background: "#fff", color: "var(--navy2)", border: "1.5px solid #d8d2c4" }}
-          >
-            Track a parcel <span className="chev" style={{ color: "var(--red)" }}>»</span>
-          </Link>
-        </div>
-      </section>
+        {/* Closing CTA */}
+        <section className="bamcta">
+          <h2>Ready to send your next parcel?</h2>
+          <p>Delivery is more than a package — it's a promise kept. Let's get it there.</p>
+          <div className="cta-row">
+            <Link className="pill-btn pill-dark" href="/send">
+              Create a free account <span className="chev">»</span>
+            </Link>
+            <Link
+              className="pill-btn"
+              href="/track"
+              style={{ background: "#fff", color: "var(--navy2)", border: "1.5px solid #d8d2c4" }}
+            >
+              Track a parcel <span className="chev" style={{ color: "var(--red)" }}>»</span>
+            </Link>
+          </div>
+        </section>
+      </div>
     </>
   );
 }
