@@ -1,5 +1,4 @@
 import Link from "next/link";
-import RateCalculator from "@/components/RateCalculator";
 import FeatureGrid from "@/components/FeatureGrid";
 
 export default function HomePage() {
@@ -139,17 +138,6 @@ export default function HomePage() {
             <p>Everything your parcel needs — from pickup to doorstep.</p>
           </div>
           <FeatureGrid />
-        </div>
-      </section>
-
-      {/* ---------- Calculator (cream) ---------- */}
-      <section className="bamsec bamcream" style={{ paddingTop: 0 }}>
-        <div className="wrap">
-          <div className="whyhead" style={{ marginBottom: 0 }}>
-            <h2>Estimate your postage in seconds</h2>
-            <p>No account needed — see a sample rate before you book.</p>
-          </div>
-          <RateCalculator />
         </div>
       </section>
 
