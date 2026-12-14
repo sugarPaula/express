@@ -356,8 +356,9 @@ details p{color:var(--muted);margin:8px 0 0}
 .whyhead p{color:#6d6d6d;margin:0;font-size:16px}
 .whybox{border:1px solid #e8e0d2;border-radius:20px;overflow:hidden;background:#e8e0d2;max-width:1176px;margin:auto}
 .whybox-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#e8e0d2}
-.whycell{background:#fff;padding:32px 28px;display:flex;flex-direction:column;gap:14px}
-.whycell.reveal{opacity:0;transform:translateY(22px);transition:opacity .65s cubic-bezier(.2,.7,.2,1),transform .65s cubic-bezier(.2,.7,.2,1)}
+.whycell{background:#fff;padding:32px 28px;display:flex;flex-direction:column;gap:14px;transition:background-color .22s ease}
+.whycell:hover{background:#f7f1e8}
+.whycell.reveal{opacity:0;transform:translateY(22px);transition:opacity .65s cubic-bezier(.2,.7,.2,1),transform .65s cubic-bezier(.2,.7,.2,1),background-color .22s ease}
 .whycell.reveal.in{opacity:1;transform:none}
 .why-ico{width:44px;height:44px;border-radius:12px;background:#fbeeee;color:#991b1b;display:grid;place-items:center}
 .why-ico svg{width:22px;height:22px;display:block}
