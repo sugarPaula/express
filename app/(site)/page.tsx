@@ -1,15 +1,6 @@
 import Link from "next/link";
-import Card from "@/components/Card";
-import HomeTrackbar from "@/components/HomeTrackbar";
-import {
-  trustBadges,
-  stats,
-  steps,
-  services,
-  whyUs,
-  testimonials,
-  faqs,
-} from "@/lib/content";
+import HeroTrackWidget from "@/components/HeroTrackWidget";
+import { stats, testimonials, faqs } from "@/lib/content";
 
 export default function HomePage() {
   const faqJsonLd = {
@@ -25,122 +16,110 @@ export default function HomePage() {
   return (
     <>
       {/* ---------- Hero ---------- */}
-      <section className="hero">
-        <div className="hero-inner">
-          <div className="hero-copy">
-            <div className="eyebrow">Delivering more, everywhere</div>
-            <h1>
-              Send it, track it,
-              <br />
-              get it there.
-            </h1>
-            <p>
-              Fast, tracked and insured parcel delivery — wherever life takes you. Book in
-              minutes and follow every step to the doorstep.
-            </p>
-            <div className="hero-cta">
-              <Link className="btn" href="/send">
-                Send a parcel
-              </Link>
-              <Link className="btn ghost" href="/track">
-                Track a delivery
-              </Link>
-            </div>
-            <div className="hero-trust">
-              <span>
-                <b>✓</b> Real-time tracking
-              </span>
-              <span>
-                <b>✓</b> Insured parcels
-              </span>
-              <span>
-                <b>✓</b> Nationwide coverage
-              </span>
+      <section className="hero2">
+        <div className="wrap">
+          <div className="hero2-media">
+            <HeroTrackWidget />
+            <div className="hero2-heading">
+              <h1>Navigating your parcels with a focus on timely delivery</h1>
+              <p>
+                Fast, tracked and insured shipping tailored to you. Book in minutes and
+                follow every step to the doorstep.
+              </p>
             </div>
           </div>
-
-          <div className="hero-art" aria-hidden="true">
-            <div className="hero-glow" />
-            <div className="hero-ring" />
-            <span className="dot d1" />
-            <span className="dot d2" />
-            <span className="dot d3" />
-            <div className="speedlines">
-              <span className="speedline" />
-              <span className="speedline" />
-              <span className="speedline" />
-              <span className="speedline" />
-              <span className="speedline" />
-            </div>
-            <div className="parcel-wrap">
-              <div className="parcel" />
-            </div>
-            <div className="tag-wrap">
-              <div className="tag">
-                ✦ Packed with care
-                <br />
-                <span style={{ fontWeight: 400, color: "#777" }}>Ready for delivery</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="scrollcue" aria-hidden="true">
-          <span />
         </div>
       </section>
 
-      {/* ---------- Track bar ---------- */}
-      <div className="wrap">
-        <HomeTrackbar />
-      </div>
-
-      {/* ---------- Trust strip ---------- */}
-      <div className="wrap" style={{ paddingTop: 44 }}>
-        <div className="trust-strip">
-          {trustBadges.map((b) => (
-            <div className="trust-item" key={b.title}>
-              <div className="ti-ico">{b.icon}</div>
-              <div>
-                <h3>{b.title}</h3>
-                <p>{b.text}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* ---------- How it works ---------- */}
+      {/* ---------- Customer-centric + bento ---------- */}
       <section className="band">
         <div className="wrap">
-          <div className="section-head">
-            <span className="eyebrow">How it works</span>
-            <h2>Four steps from booking to doorstep</h2>
-            <p>Sending a parcel with SwiftExpress is simple, transparent and quick.</p>
+          <span className="pill">Customer-centric approach</span>
+          <div className="cc-head">
+            <h2>Experience excellence with SwiftExpress Delivery</h2>
+            <p>
+              We prioritise precision, reliability and a customer-first approach, making
+              your satisfaction our top priority. Experience the difference of a delivery
+              partner committed to getting every parcel there — on time, every time.
+            </p>
           </div>
-          <div className="steps">
-            {steps.map((s, i) => (
-              <div className="step" key={s.title}>
-                <div className="step-num">{i + 1}</div>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-              </div>
-            ))}
+          <div className="bento">
+            <div className="bento-dark">
+              <div className="b-ico">◴</div>
+              <h3>Innovative solutions for the future</h3>
+              <p>
+                Choose SwiftExpress for commitment, reliability and seamless service. We
+                understand your shipments are more than packages.
+              </p>
+            </div>
+            <div className="bento-cell">
+              <div className="b-ico">✈</div>
+              <h3>Comprehensive range of services</h3>
+            </div>
+            <div className="bento-cell">
+              <div className="b-ico">✦</div>
+              <h3>Trust at the core of our operations</h3>
+            </div>
+            <div className="bento-cell">
+              <div className="b-ico">◎</div>
+              <h3>Unparalleled expertise in logistics</h3>
+            </div>
+            <div className="bento-cell">
+              <div className="b-ico">☎</div>
+              <h3>Dedicated customer support</h3>
+            </div>
           </div>
         </div>
       </section>
 
       {/* ---------- Services ---------- */}
-      <section className="band alt">
+      <section className="band">
         <div className="wrap">
-          <div className="section-head">
-            <span className="eyebrow">Our services</span>
-            <h2>A delivery option for every parcel</h2>
-            <p>From urgent documents to cross-border freight and business fulfilment.</p>
-          </div>
-          <div className="cards">
-            {services.map((s) => (
-              <Card key={s.title} icon={s.icon} title={s.title} desc={s.text} href={s.href} />
-            ))}
+          <div className="services2-bg">
+            <div className="services2-panel">
+              <span className="pill">Services</span>
+              <h2
+                style={{
+                  fontSize: "clamp(26px,3.2vw,38px)",
+                  letterSpacing: "-.8px",
+                  margin: "16px 0 0",
+                  color: "var(--ink2)",
+                }}
+              >
+                Comprehensive logistics solutions
+              </h2>
+              <div className="svc-cards">
+                <div className="svc-card road">
+                  <div className="svc-ov" />
+                  <span className="svc-icon" aria-hidden="true">🚚</span>
+                  <h3>On the road to reliability — the power of road freight</h3>
+                  <p className="svc-sub">
+                    Reliable road freight that gets your goods to their destination with
+                    precision.
+                  </p>
+                  <div className="svc-pills">
+                    <Link className="svc-pill" href="/send">
+                      International freight →
+                    </Link>
+                    <Link className="svc-pill" href="/send">
+                      Domestic freight →
+                    </Link>
+                  </div>
+                </div>
+                <div className="svc-card ocean">
+                  <div className="svc-ov" />
+                  <span className="svc-icon" aria-hidden="true">🚢</span>
+                  <h3>Seamlessly across the seas with ocean freight</h3>
+                  <p className="svc-sub">Cost-effective shipping for larger loads worldwide.</p>
+                </div>
+                <div className="svc-card air">
+                  <div className="svc-ov" />
+                  <span className="svc-icon" aria-hidden="true">✈</span>
+                  <h3>Elevate your shipments with air cargo</h3>
+                  <p className="svc-sub">Fast international delivery when time matters most.</p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -153,26 +132,6 @@ export default function HomePage() {
               <div className="stat-big" key={s.label}>
                 <strong>{s.value}</strong>
                 <span>{s.label}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ---------- Why us ---------- */}
-      <section className="band alt">
-        <div className="wrap">
-          <div className="section-head">
-            <span className="eyebrow">Why SwiftExpress</span>
-            <h2>Delivery you can count on</h2>
-            <p>Built around speed, visibility and genuine support at every step.</p>
-          </div>
-          <div className="cards three">
-            {whyUs.map((f) => (
-              <div className="card" key={f.title}>
-                <div className="ico">{f.icon}</div>
-                <h3>{f.title}</h3>
-                <p>{f.text}</p>
               </div>
             ))}
           </div>
