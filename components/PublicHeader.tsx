@@ -2,59 +2,49 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { navItems } from "@/lib/nav";
 import Logo from "./Logo";
 
 export default function PublicHeader() {
-  const pathname = usePathname();
   const [open, setOpen] = useState(false);
-
-  const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
 
   return (
     <>
-      <div className="top">
-        <Link href="/help">Business</Link>
-        <Link href="/help">Help &amp; support</Link>
+      <div className="annbar">
+        Send your first parcel and <b>save 10%</b> with code SWIFT10 →
       </div>
-      <header className="header">
-        <nav className="nav">
-          <Logo />
-          <div className="links">
+      <header className="site-header">
+        <nav className="navbar">
+          <Logo height={38} />
+          <div className="nlinks">
             {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={isActive(item.href) ? "active" : ""}
-              >
+              <Link key={item.href} href={item.href}>
                 {item.label}
               </Link>
             ))}
           </div>
-          <div className="nav-actions">
-            <Link href="/admin/login">Admin</Link>
-            <Link className="btn" href="/send">
-              Send a parcel
-            </Link>
-          </div>
+          <Link className="navpill" href="/send">
+            Get started <span className="chev">»</span>
+          </Link>
           <button
-            className="menu"
+            className="nav-menu"
             aria-label="Toggle menu"
             onClick={() => setOpen((v) => !v)}
           >
             ☰
           </button>
         </nav>
-        <div className={open ? "mobile open" : "mobile"}>
+        <div className={open ? "nav-mobile open" : "nav-mobile"}>
           {navItems.map((item) => (
             <Link key={item.href} href={item.href} onClick={() => setOpen(false)}>
               {item.label}
             </Link>
           ))}
           <Link href="/admin/login" onClick={() => setOpen(false)}>
-            Admin console
+            Admin
+          </Link>
+          <Link href="/send" onClick={() => setOpen(false)}>
+            Get started →
           </Link>
         </div>
       </header>

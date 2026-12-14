@@ -1,210 +1,198 @@
 import Link from "next/link";
-import HeroTrackWidget from "@/components/HeroTrackWidget";
-import { stats, testimonials, faqs } from "@/lib/content";
+import RateCalculator from "@/components/RateCalculator";
 
 export default function HomePage() {
-  const faqJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqs.map((f) => ({
-      "@type": "Question",
-      name: f.q,
-      acceptedAnswer: { "@type": "Answer", text: f.a },
-    })),
-  };
-
   return (
     <>
       {/* ---------- Hero ---------- */}
-      <section className="hero2">
-        <div className="wrap">
-          <div className="hero2-media">
-            <HeroTrackWidget />
-            <div className="hero2-heading">
-              <h1>Navigating your parcels with a focus on timely delivery</h1>
-              <p>
-                Fast, tracked and insured shipping tailored to you. Book in minutes and
-                follow every step to the doorstep.
-              </p>
-            </div>
-          </div>
+      <section className="bamhero">
+        <h1>
+          Send it. Track it. <span className="lime">Delivered.</span>
+        </h1>
+        <p>
+          Fast, tracked and insured parcel delivery — wherever life takes you. Book in
+          minutes and follow every step to the doorstep.
+        </p>
+        <div className="cta-row">
+          <Link className="pill-btn pill-lime" href="/send">
+            Create a free account <span className="chev">»</span>
+          </Link>
+          <Link className="pill-btn pill-outline" href="/track">
+            Track a parcel <span className="chev">»</span>
+          </Link>
         </div>
       </section>
 
-      {/* ---------- Customer-centric + bento ---------- */}
-      <section className="band">
-        <div className="wrap">
-          <span className="pill">Customer-centric approach</span>
-          <div className="cc-head">
-            <h2>Experience excellence with SwiftExpress Delivery</h2>
+      <div className="bamdark">
+        {/* ---------- Press strip ---------- */}
+        <div className="wrap press">
+          <div className="press-title">
+            Trusted across <b>the network</b>
+          </div>
+          <div className="press-logos">
+            <span>NorthHaul</span>
+            <span>Parcelly</span>
+            <span>CargoOne</span>
+            <span>FleetCo</span>
+            <span>ShipRight</span>
+          </div>
+        </div>
+
+        {/* ---------- Big stat ---------- */}
+        <div className="bigstat">
+          <div className="num">
+            2M+
+            <svg viewBox="0 0 440 200" fill="none" aria-hidden="true">
+              <path
+                d="M70 112 C40 70 150 44 230 44 C330 44 410 70 405 112 C400 158 300 170 210 168 C110 166 58 150 78 104"
+                stroke="var(--lime)"
+                strokeWidth="6"
+                strokeLinecap="round"
+              />
+            </svg>
+          </div>
+          <h2>Senders trust us to deliver on time.</h2>
+        </div>
+
+        {/* ---------- Services grid ---------- */}
+        <section className="bamsec bamservices">
+          <div className="wrap">
+            <h2>One platform for every shipment</h2>
+            <p className="sub">
+              From urgent documents to cross-border freight and business fulfilment — all in
+              one place.
+            </p>
+            <div className="svcgrid">
+              <div className="svc2 svc-red">
+                <h3>Express delivery</h3>
+                <p>Time-critical parcels moved at top speed with priority handling.</p>
+                <Link className="pill-btn pill-outline" href="/send">
+                  Start shipping <span className="chev">»</span>
+                </Link>
+                <span className="ico-xl" aria-hidden="true">⚡</span>
+              </div>
+              <div className="svc2 svc-navy">
+                <h3>Standard parcel</h3>
+                <p>Reliable everyday delivery at a price that works for you.</p>
+                <Link className="pill-btn pill-outline" href="/send">
+                  Start shipping <span className="chev">»</span>
+                </Link>
+                <span className="ico-xl" aria-hidden="true">▣</span>
+              </div>
+              <div className="svc2 svc-teal">
+                <h3>International</h3>
+                <p>Send parcels across borders with customs guidance built in.</p>
+                <Link className="pill-btn pill-outline" href="/send">
+                  Start shipping <span className="chev">»</span>
+                </Link>
+                <span className="ico-xl" aria-hidden="true">🌍</span>
+              </div>
+              <div className="svc2 svc-orange">
+                <h3>Road freight</h3>
+                <p>Bulk road freight that reaches its destination with precision.</p>
+                <Link className="pill-btn pill-outline" href="/send">
+                  Start shipping <span className="chev">»</span>
+                </Link>
+                <span className="ico-xl" aria-hidden="true">🚚</span>
+              </div>
+              <div className="svc2 svc-purple">
+                <h3>Air cargo</h3>
+                <p>Fast international air freight for when time matters most.</p>
+                <Link className="pill-btn pill-outline" href="/send">
+                  Start shipping <span className="chev">»</span>
+                </Link>
+                <span className="ico-xl" aria-hidden="true">✈</span>
+              </div>
+              <div className="svc2 svc-green">
+                <h3>Business shipping</h3>
+                <p>Volume rates, scheduled pickups and fulfilment for growing teams.</p>
+                <Link className="pill-btn pill-outline" href="/help">
+                  Start shipping <span className="chev">»</span>
+                </Link>
+                <span className="ico-xl" aria-hidden="true">▤</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- Security ---------- */}
+        <section className="bamsec">
+          <div className="wrap secwrap">
+            <span className="bam-eyebrow">Secure by design</span>
+            <h2>
+              Your <span className="lime">parcels</span> are safe with us.
+            </h2>
             <p>
-              We prioritise precision, reliability and a customer-first approach, making
-              your satisfaction our top priority. Experience the difference of a delivery
-              partner committed to getting every parcel there — on time, every time.
+              Every eligible parcel is insured and handled with care, with proof of delivery
+              on arrival and real-time tracking from pickup to doorstep.
             </p>
           </div>
-          <div className="bento">
-            <div className="bento-dark">
-              <div className="b-ico">◴</div>
-              <h3>Innovative solutions for the future</h3>
-              <p>
-                Choose SwiftExpress for commitment, reliability and seamless service. We
-                understand your shipments are more than packages.
-              </p>
-            </div>
-            <div className="bento-cell">
-              <div className="b-ico">✈</div>
-              <h3>Comprehensive range of services</h3>
-            </div>
-            <div className="bento-cell">
-              <div className="b-ico">✦</div>
-              <h3>Trust at the core of our operations</h3>
-            </div>
-            <div className="bento-cell">
-              <div className="b-ico">◎</div>
-              <h3>Unparalleled expertise in logistics</h3>
-            </div>
-            <div className="bento-cell">
-              <div className="b-ico">☎</div>
-              <h3>Dedicated customer support</h3>
-            </div>
-          </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
-      {/* ---------- Services ---------- */}
-      <section className="band">
+      {/* ---------- How it works (cream) ---------- */}
+      <section className="bamsec bamcream">
         <div className="wrap">
-          <div className="services2-bg">
-            <div className="services2-panel">
-              <span className="pill">Services</span>
-              <h2
-                style={{
-                  fontSize: "clamp(26px,3.2vw,38px)",
-                  letterSpacing: "-.8px",
-                  margin: "16px 0 0",
-                  color: "var(--ink2)",
-                }}
-              >
-                Comprehensive logistics solutions
-              </h2>
-              <div className="svc-cards">
-                <div className="svc-card road">
-                  <div className="svc-ov" />
-                  <span className="svc-icon" aria-hidden="true">🚚</span>
-                  <h3>On the road to reliability — the power of road freight</h3>
-                  <p className="svc-sub">
-                    Reliable road freight that gets your goods to their destination with
-                    precision.
-                  </p>
-                  <div className="svc-pills">
-                    <Link className="svc-pill" href="/send">
-                      International freight →
-                    </Link>
-                    <Link className="svc-pill" href="/send">
-                      Domestic freight →
-                    </Link>
-                  </div>
-                </div>
-                <div className="svc-card ocean">
-                  <div className="svc-ov" />
-                  <span className="svc-icon" aria-hidden="true">🚢</span>
-                  <h3>Seamlessly across the seas with ocean freight</h3>
-                  <p className="svc-sub">Cost-effective shipping for larger loads worldwide.</p>
-                </div>
-                <div className="svc-card air">
-                  <div className="svc-ov" />
-                  <span className="svc-icon" aria-hidden="true">✈</span>
-                  <h3>Elevate your shipments with air cargo</h3>
-                  <p className="svc-sub">Fast international delivery when time matters most.</p>
-                </div>
-              </div>
+          <div className="howhead">
+            <h2>How delivery works with SwiftExpress</h2>
+            <p>It's simple — book in minutes, hand it over, and track it all the way.</p>
+            <Link className="pill-btn pill-dark" href="/send">
+              Get started <span className="chev">»</span>
+            </Link>
+          </div>
+          <div className="howgrid">
+            <div className="howstep">
+              <div className="hs-ico" aria-hidden="true">📦</div>
+              <h3>Book online</h3>
+              <p>Create a shipment in minutes and get an instant postage estimate.</p>
+            </div>
+            <div className="howstep">
+              <div className="hs-ico" aria-hidden="true">🚚</div>
+              <h3>We pick up</h3>
+              <p>Drop at a nearby location or schedule a doorstep pickup.</p>
+            </div>
+            <div className="howstep">
+              <div className="hs-ico" aria-hidden="true">⌖</div>
+              <h3>In transit</h3>
+              <p>Track live scans at every stage along the route.</p>
+            </div>
+            <div className="howstep">
+              <div className="hs-ico" aria-hidden="true">✓</div>
+              <h3>Delivered</h3>
+              <p>Your parcel arrives safely — with proof of delivery.</p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ---------- Stats ---------- */}
-      <section className="band">
+      {/* ---------- Calculator (cream) ---------- */}
+      <section className="bamsec bamcream" style={{ paddingTop: 0 }}>
         <div className="wrap">
-          <div className="stats-band">
-            {stats.map((s) => (
-              <div className="stat-big" key={s.label}>
-                <strong>{s.value}</strong>
-                <span>{s.label}</span>
-              </div>
-            ))}
+          <div className="howhead" style={{ marginBottom: 0 }}>
+            <h2>Estimate your postage in seconds</h2>
+            <p>No account needed — see a sample rate before you book.</p>
           </div>
+          <RateCalculator />
         </div>
       </section>
 
-      {/* ---------- Testimonials ---------- */}
-      <section className="band">
-        <div className="wrap">
-          <div className="section-head">
-            <span className="eyebrow">Customer stories</span>
-            <h2>Senders who switched and stayed</h2>
-          </div>
-          <div className="testimonials">
-            {testimonials.map((t) => (
-              <figure className="quote-card" key={t.name}>
-                <div className="stars" aria-label="5 out of 5">
-                  ★★★★★
-                </div>
-                <blockquote>“{t.quote}”</blockquote>
-                <figcaption className="who">
-                  <div className="avatar">{t.name.charAt(0)}</div>
-                  <div>
-                    <b>{t.name}</b>
-                    <span>{t.role}</span>
-                  </div>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
+      {/* ---------- Closing CTA ---------- */}
+      <section className="bamcta">
+        <h2>Ready to send your next parcel?</h2>
+        <p>Delivery is more than a package — it's a promise kept. Let's get it there.</p>
+        <div className="cta-row">
+          <Link className="pill-btn pill-dark" href="/send">
+            Create a free account <span className="chev">»</span>
+          </Link>
+          <Link
+            className="pill-btn"
+            href="/track"
+            style={{ background: "#fff", color: "var(--navy2)", border: "1.5px solid #d8d2c4" }}
+          >
+            Track a parcel <span className="chev" style={{ color: "var(--red)" }}>»</span>
+          </Link>
         </div>
       </section>
-
-      {/* ---------- FAQ ---------- */}
-      <section className="band alt">
-        <div className="wrap">
-          <div className="section-head">
-            <span className="eyebrow">FAQ</span>
-            <h2>Questions, answered</h2>
-          </div>
-          <div className="faq">
-            {faqs.map((f) => (
-              <details key={f.q}>
-                <summary>{f.q}</summary>
-                <p>{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ---------- Final CTA ---------- */}
-      <section className="band">
-        <div className="wrap">
-          <div className="cta-band">
-            <h2>Ready to send your next parcel?</h2>
-            <p>Get an instant estimate and book in minutes — no account required to start.</p>
-            <div className="cta-row">
-              <Link className="btn" href="/send">
-                Send a parcel
-              </Link>
-              <Link className="btn ghost" href="/track">
-                Track a delivery
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
-      />
     </>
   );
 }
