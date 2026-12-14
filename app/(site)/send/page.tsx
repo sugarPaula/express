@@ -1,6 +1,14 @@
+import type { Metadata } from "next";
 import Card from "@/components/Card";
 import PageHead from "@/components/PageHead";
 import SendEstimator from "@/components/SendEstimator";
+
+export const metadata: Metadata = {
+  title: "Send a parcel",
+  description:
+    "Get an instant postage estimate and choose Express, standard, international or business delivery with SwiftExpress Delivery.",
+  alternates: { canonical: "/send" },
+};
 
 export default function SendPage() {
   return (

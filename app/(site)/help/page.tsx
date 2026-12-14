@@ -1,5 +1,13 @@
+import type { Metadata } from "next";
 import Card from "@/components/Card";
 import PageHead from "@/components/PageHead";
+
+export const metadata: Metadata = {
+  title: "Help & support",
+  description:
+    "Answers on tracking, sending, pickups, insurance and business shipping — plus how to reach SwiftExpress support.",
+  alternates: { canonical: "/help" },
+};
 
 export default function HelpPage() {
   return (

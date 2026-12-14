@@ -1,10 +1,30 @@
 import Link from "next/link";
 import Card from "@/components/Card";
 import HomeTrackbar from "@/components/HomeTrackbar";
+import {
+  trustBadges,
+  stats,
+  steps,
+  services,
+  whyUs,
+  testimonials,
+  faqs,
+} from "@/lib/content";
 
 export default function HomePage() {
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  };
+
   return (
     <>
+      {/* ---------- Hero ---------- */}
       <section className="hero">
         <div className="hero-inner">
           <div className="hero-copy">
@@ -15,8 +35,8 @@ export default function HomePage() {
               get it there.
             </h1>
             <p>
-              From parcels to letters, we make sending and receiving simpler — wherever
-              life takes you.
+              Fast, tracked and insured parcel delivery — wherever life takes you. Book in
+              minutes and follow every step to the doorstep.
             </p>
             <div className="hero-cta">
               <Link className="btn" href="/send">
@@ -25,6 +45,17 @@ export default function HomePage() {
               <Link className="btn ghost" href="/track">
                 Track a delivery
               </Link>
+            </div>
+            <div className="hero-trust">
+              <span>
+                <b>✓</b> Real-time tracking
+              </span>
+              <span>
+                <b>✓</b> Insured parcels
+              </span>
+              <span>
+                <b>✓</b> Nationwide coverage
+              </span>
             </div>
           </div>
 
@@ -58,56 +89,163 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ---------- Track bar ---------- */}
       <div className="wrap">
         <HomeTrackbar />
-
-        <section className="section">
-          <h2>What would you like to do?</h2>
-          <p className="sub">Quick access to the services you use most.</p>
-          <div className="cards">
-            <Card
-              icon="✉"
-              title="Send a parcel"
-              desc="Choose a delivery speed and estimate postage."
-              href="/send"
-            />
-            <Card
-              icon="⌖"
-              title="Track a delivery"
-              desc="Follow your parcel from send to arrival."
-              href="/track"
-            />
-            <Card
-              icon="⌂"
-              title="Find a location"
-              desc="Explore service points and parcel lockers."
-              href="/locations"
-            />
-            <Card
-              icon="?"
-              title="Get help"
-              desc="Find answers to common delivery questions."
-              href="/help"
-            />
-          </div>
-        </section>
-
-        <section className="feature">
-          <div>
-            <div className="eyebrow" style={{ color: "#ffb5ba" }}>
-              For your deliveries
-            </div>
-            <h2>Your deliveries, all in one place.</h2>
-            <p>
-              Explore delivery updates, sending services and support in one convenient
-              portal.
-            </p>
-          </div>
-          <Link className="btn" href="/track">
-            Track a parcel
-          </Link>
-        </section>
       </div>
+
+      {/* ---------- Trust strip ---------- */}
+      <div className="wrap" style={{ paddingTop: 44 }}>
+        <div className="trust-strip">
+          {trustBadges.map((b) => (
+            <div className="trust-item" key={b.title}>
+              <div className="ti-ico">{b.icon}</div>
+              <div>
+                <h3>{b.title}</h3>
+                <p>{b.text}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* ---------- How it works ---------- */}
+      <section className="band">
+        <div className="wrap">
+          <div className="section-head">
+            <span className="eyebrow">How it works</span>
+            <h2>Four steps from booking to doorstep</h2>
+            <p>Sending a parcel with SwiftExpress is simple, transparent and quick.</p>
+          </div>
+          <div className="steps">
+            {steps.map((s, i) => (
+              <div className="step" key={s.title}>
+                <div className="step-num">{i + 1}</div>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- Services ---------- */}
+      <section className="band alt">
+        <div className="wrap">
+          <div className="section-head">
+            <span className="eyebrow">Our services</span>
+            <h2>A delivery option for every parcel</h2>
+            <p>From urgent documents to cross-border freight and business fulfilment.</p>
+          </div>
+          <div className="cards">
+            {services.map((s) => (
+              <Card key={s.title} icon={s.icon} title={s.title} desc={s.text} href={s.href} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- Stats ---------- */}
+      <section className="band">
+        <div className="wrap">
+          <div className="stats-band">
+            {stats.map((s) => (
+              <div className="stat-big" key={s.label}>
+                <strong>{s.value}</strong>
+                <span>{s.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- Why us ---------- */}
+      <section className="band alt">
+        <div className="wrap">
+          <div className="section-head">
+            <span className="eyebrow">Why SwiftExpress</span>
+            <h2>Delivery you can count on</h2>
+            <p>Built around speed, visibility and genuine support at every step.</p>
+          </div>
+          <div className="cards three">
+            {whyUs.map((f) => (
+              <div className="card" key={f.title}>
+                <div className="ico">{f.icon}</div>
+                <h3>{f.title}</h3>
+                <p>{f.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- Testimonials ---------- */}
+      <section className="band">
+        <div className="wrap">
+          <div className="section-head">
+            <span className="eyebrow">Customer stories</span>
+            <h2>Senders who switched and stayed</h2>
+          </div>
+          <div className="testimonials">
+            {testimonials.map((t) => (
+              <figure className="quote-card" key={t.name}>
+                <div className="stars" aria-label="5 out of 5">
+                  ★★★★★
+                </div>
+                <blockquote>“{t.quote}”</blockquote>
+                <figcaption className="who">
+                  <div className="avatar">{t.name.charAt(0)}</div>
+                  <div>
+                    <b>{t.name}</b>
+                    <span>{t.role}</span>
+                  </div>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- FAQ ---------- */}
+      <section className="band alt">
+        <div className="wrap">
+          <div className="section-head">
+            <span className="eyebrow">FAQ</span>
+            <h2>Questions, answered</h2>
+          </div>
+          <div className="faq">
+            {faqs.map((f) => (
+              <details key={f.q}>
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- Final CTA ---------- */}
+      <section className="band">
+        <div className="wrap">
+          <div className="cta-band">
+            <h2>Ready to send your next parcel?</h2>
+            <p>Get an instant estimate and book in minutes — no account required to start.</p>
+            <div className="cta-row">
+              <Link className="btn" href="/send">
+                Send a parcel
+              </Link>
+              <Link className="btn ghost" href="/track">
+                Track a delivery
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
     </>
   );
 }

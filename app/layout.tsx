@@ -1,10 +1,77 @@
 import type { Metadata } from "next";
+import { SITE } from "@/lib/content";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "SwiftExpress Delivery — Service Portal",
-  description:
-    "SwiftExpress Delivery — send parcels, track deliveries, find locations and manage service requests.",
+  metadataBase: new URL(SITE.url),
+  title: {
+    default: `${SITE.name} — ${SITE.tagline}`,
+    template: `%s | ${SITE.name}`,
+  },
+  description: SITE.description,
+  applicationName: SITE.name,
+  keywords: [
+    "parcel delivery",
+    "courier service",
+    "send a parcel",
+    "track a parcel",
+    "express delivery",
+    "international shipping",
+    "business shipping",
+    "SwiftExpress Delivery",
+  ],
+  authors: [{ name: SITE.name }],
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    url: SITE.url,
+    siteName: SITE.name,
+    title: `${SITE.name} — ${SITE.tagline}`,
+    description: SITE.description,
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: `${SITE.name} — ${SITE.tagline}` }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${SITE.name} — ${SITE.tagline}`,
+    description: SITE.description,
+    images: ["/og.png"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large" },
+  },
+};
+
+const orgJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE.url}/#organization`,
+      name: SITE.name,
+      url: SITE.url,
+      logo: `${SITE.url}/logo.png`,
+      description: SITE.description,
+      email: SITE.email,
+      contactPoint: [
+        {
+          "@type": "ContactPoint",
+          telephone: SITE.phone,
+          contactType: "customer support",
+          availableLanguage: ["English"],
+        },
+      ],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE.url}/#website`,
+      url: SITE.url,
+      name: SITE.name,
+      description: SITE.description,
+      publisher: { "@id": `${SITE.url}/#organization` },
+    },
+  ],
 };
 
 export default function RootLayout({
@@ -14,7 +81,13 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        {children}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
+        />
+      </body>
     </html>
   );
 }
