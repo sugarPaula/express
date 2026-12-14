@@ -365,6 +365,9 @@ details p{color:var(--muted);margin:8px 0 0}
 .whycell h3{font-family:"Fraunces",Georgia,serif;font-size:23px;font-weight:600;letter-spacing:-.2px;color:#0e0e0e;margin:0}
 .whycell p{font-size:16px;line-height:1.5;color:#6d6d6d;margin:0;max-width:28ch}
 @media(prefers-reduced-motion:reduce){.whycell.reveal{opacity:1;transform:none}}
+.diagbg{position:relative}
+.diagbg::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-45deg,rgba(66,70,74,.14) 0 1px,transparent 1px 82px);pointer-events:none;z-index:0}
+.diagbg>*{position:relative;z-index:1}
 
 @media(max-width:850px){
   .whybox-grid{grid-template-columns:1fr 1fr}

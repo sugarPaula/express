@@ -131,7 +131,7 @@ export default function HomePage() {
       </div>
 
       {/* ---------- Feature grid (cream) ---------- */}
-      <section className="bamsec bamcream">
+      <section className="bamsec bamcream diagbg">
         <div className="wrap">
           <div className="whyhead">
             <h2>Why send with SwiftExpress</h2>
