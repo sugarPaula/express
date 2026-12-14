@@ -45,23 +45,23 @@ export default function HelpPage() {
           />
         </div>
 
-        <div className="panel" style={{ marginTop: 20 }}>
-          <h2>Common questions</h2>
-          <details style={{ padding: "14px 0", borderBottom: "1px solid var(--line)" }}>
+        <h2 style={{ margin: "44px 0 18px" }}>Common questions</h2>
+        <div className="faq">
+          <details>
             <summary>Where can I find my tracking number?</summary>
             <p>
               Check your sender confirmation email, online order details or lodgement
               receipt.
             </p>
           </details>
-          <details style={{ padding: "14px 0", borderBottom: "1px solid var(--line)" }}>
+          <details>
             <summary>What if I missed a delivery?</summary>
             <p>
               Check the delivery card or notification for available redelivery and
               collection options.
             </p>
           </details>
-          <details style={{ padding: "14px 0" }}>
+          <details>
             <summary>How do I estimate postage?</summary>
             <p>Use the Send page to select parcel size and destination.</p>
           </details>

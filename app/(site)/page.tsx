@@ -14,9 +14,6 @@ export default function HomePage() {
           minutes and follow every step to the doorstep.
         </p>
         <div className="cta-row">
-          <Link className="pill-btn pill-lime" href="/send">
-            Create a free account <span className="chev">»</span>
-          </Link>
           <Link className="pill-btn pill-outline" href="/track">
             Track a parcel <span className="chev">»</span>
           </Link>
