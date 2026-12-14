@@ -291,7 +291,7 @@ details p{color:var(--muted);margin:8px 0 0}
 .press-logos span{font-weight:800;font-size:21px;letter-spacing:-.5px;color:#9aa6b4;opacity:.85}
 
 .bigstat{text-align:center;padding:72px 20px 96px}
-.bigstat .num{position:relative;display:inline-block;font-size:clamp(70px,13vw,150px);font-weight:900;letter-spacing:-3px;line-height:1;color:#fff;padding:0 30px}
+.bigstat .num{position:relative;display:inline-block;font-size:clamp(52px,8.5vw,104px);font-weight:900;letter-spacing:-2px;line-height:1;color:#fff;padding:0 26px}
 .bigstat .num svg{position:absolute;inset:-30% -9%;width:118%;height:160%;pointer-events:none;overflow:visible}
 .bigstat h2{font-size:clamp(32px,5vw,62px);line-height:1.04;letter-spacing:-1.6px;max-width:16ch;margin:30px auto 0;font-weight:800}
 .bigstat p{color:#aeb9c7;max-width:52ch;margin:22px auto 0;font-size:16px;line-height:1.6}
