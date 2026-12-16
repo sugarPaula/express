@@ -16,6 +16,24 @@ const NAV_TABS: { tab: AdminTab; label: string }[] = [
   { tab: "shipments", label: "Shipments" },
 ];
 
+function LogoutIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      <polyline points="16 17 21 12 16 7" />
+      <line x1="21" y1="12" x2="9" y2="12" />
+    </svg>
+  );
+}
+
 function ShipmentTable() {
   return (
     <div className="tablewrap">
@@ -137,7 +155,6 @@ export default function AdminDashboard() {
         <div className="admin-nav-inner">
           <div className="admin-brand">
             <Logo white asLink={false} height={30} />
-            <span className="adminbadge">ADMIN</span>
           </div>
 
           <nav className="admin-tabs">
@@ -153,8 +170,8 @@ export default function AdminDashboard() {
           </nav>
 
           <div className="admin-actions">
-            <span className="admin-who">Signed in as Demo Admin</span>
             <button className="admin-logout" onClick={logout}>
+              <LogoutIcon />
               Log out
             </button>
           </div>
@@ -183,8 +200,8 @@ export default function AdminDashboard() {
               </button>
             ))}
             <div className="admin-mobile-foot">
-              <span className="admin-who">Signed in as Demo Admin</span>
               <button className="admin-logout" onClick={logout}>
+                <LogoutIcon />
                 Log out
               </button>
             </div>
