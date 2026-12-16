@@ -2,13 +2,17 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { buildTrackMessage } from "./TrackForm";
+import { useRouter } from "next/navigation";
 
 export default function HomeTrackbar() {
+  const router = useRouter();
   const [value, setValue] = useState("");
-  const [message, setMessage] = useState<string | null>(null);
 
-  const submit = () => setMessage(buildTrackMessage(value));
+  const submit = () => {
+    const v = value.trim();
+    if (v) router.push(`/track?code=${encodeURIComponent(v)}`);
+    else router.push("/track");
+  };
 
   return (
     <div className="trackbar">
@@ -31,12 +35,6 @@ export default function HomeTrackbar() {
         <Link className="btn secondary" href="/track">
           Tracking help
         </Link>
-      </div>
-      <div
-        className={message ? "notice show" : "notice"}
-        style={{ gridColumn: "1/-1" }}
-      >
-        {message}
       </div>
     </div>
   );

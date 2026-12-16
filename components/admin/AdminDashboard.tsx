@@ -8,16 +8,28 @@ import {
   sampleStats,
   adminTabCopy,
   statusTone,
+  stageLabel,
+  TRACKING_STAGES,
   SHIPMENT_STATUSES,
   type AdminTab,
   type Shipment,
   type ShipmentStatus,
+  type StageKey,
+  type TrackingEvent,
 } from "@/lib/sampleData";
+import { loadShipments, saveShipments } from "@/lib/shipmentsStore";
 import { ADMIN_SESSION_KEY } from "./LoginForm";
+
+const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MO = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function genTrackingId() {
   const n = Math.floor(100000000 + Math.random() * 900000000);
   return `SX${n}`;
+}
+
+function makeEventId() {
+  return `e${Date.now()}${Math.floor(Math.random() * 1000)}`;
 }
 
 function nowLabel() {
@@ -26,6 +38,14 @@ function nowLabel() {
     month: "short",
     year: "numeric",
   });
+}
+
+function fmtDateTime(d = new Date()) {
+  let h = d.getHours();
+  const ap = h < 12 ? "am" : "pm";
+  h = h % 12 || 12;
+  const mm = d.getMinutes().toString().padStart(2, "0");
+  return `${WD[d.getDay()]} ${d.getDate()} ${MO[d.getMonth()]}, ${h}.${mm}${ap}`;
 }
 
 const NAV_TABS: { tab: AdminTab; label: string }[] = [
@@ -50,13 +70,6 @@ function LogoutIcon() {
     </svg>
   );
 }
-
-const PROGRESS: ShipmentStatus[] = [
-  "Awaiting pickup",
-  "In transit",
-  "Out for delivery",
-  "Delivered",
-];
 
 function ShipmentTable({
   shipments,
@@ -143,7 +156,7 @@ function CreateShipmentModal({
   onCreate,
 }: {
   onClose: () => void;
-  onCreate: (data: Omit<Shipment, "trackingId" | "lastUpdate">) => void;
+  onCreate: (data: Omit<Shipment, "trackingId" | "lastUpdate" | "events">) => void;
 }) {
   const [recipient, setRecipient] = useState("");
   const [destination, setDestination] = useState("");
@@ -228,17 +241,101 @@ function CreateShipmentModal({
   );
 }
 
+type StepDraft = { stage: StageKey; title: string; location: string; timestamp: string };
+
+function StepEditor({
+  initial,
+  onSave,
+  onCancel,
+}: {
+  initial: StepDraft;
+  onSave: (draft: StepDraft) => void;
+  onCancel: () => void;
+}) {
+  const [draft, setDraft] = useState<StepDraft>(initial);
+  const set = (k: keyof StepDraft, v: string) => setDraft((d) => ({ ...d, [k]: v }));
+
+  return (
+    <form
+      className="step-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!draft.title.trim()) return;
+        onSave({ ...draft, title: draft.title.trim(), location: draft.location.trim() });
+      }}
+    >
+      <div className="field">
+        <label>Stage</label>
+        <select value={draft.stage} onChange={(e) => set("stage", e.target.value)}>
+          {TRACKING_STAGES.map((s) => (
+            <option key={s.key} value={s.key}>
+              {s.label}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="field">
+        <label>Step title *</label>
+        <input
+          value={draft.title}
+          onChange={(e) => set("title", e.target.value)}
+          placeholder="e.g. Item processed at sorting facility"
+          required
+        />
+      </div>
+      <div className="field">
+        <label>Location</label>
+        <input
+          value={draft.location}
+          onChange={(e) => set("location", e.target.value)}
+          placeholder="e.g. LAGOS (NG)"
+        />
+      </div>
+      <div className="field">
+        <label>Date / time</label>
+        <input
+          value={draft.timestamp}
+          onChange={(e) => set("timestamp", e.target.value)}
+          placeholder="e.g. Thu 24 Dec, 3.16pm"
+        />
+      </div>
+      <div className="step-form-actions">
+        <button type="button" className="btn ghost" onClick={onCancel}>
+          Cancel
+        </button>
+        <button type="submit" className="btn">
+          Save step
+        </button>
+      </div>
+    </form>
+  );
+}
+
 function ViewShipmentModal({
   shipment,
   onClose,
   onStatusChange,
+  onAddEvent,
+  onUpdateEvent,
+  onDeleteEvent,
+  onMoveEvent,
 }: {
   shipment: Shipment;
   onClose: () => void;
   onStatusChange: (trackingId: string, status: ShipmentStatus) => void;
+  onAddEvent: (trackingId: string, ev: Omit<TrackingEvent, "id">) => void;
+  onUpdateEvent: (trackingId: string, id: string, patch: Partial<TrackingEvent>) => void;
+  onDeleteEvent: (trackingId: string, id: string) => void;
+  onMoveEvent: (trackingId: string, id: string, dir: "up" | "down") => void;
 }) {
-  const isDelayed = shipment.status === "Delayed";
-  const currentIndex = PROGRESS.indexOf(shipment.status);
+  const [adding, setAdding] = useState(false);
+  const [editId, setEditId] = useState<string | null>(null);
+  const events = shipment.events;
+
+  const startAdd = () => {
+    setEditId(null);
+    setAdding(true);
+  };
 
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -254,7 +351,7 @@ function ViewShipmentModal({
             ×
           </button>
         </div>
-        <div className="modal-body">
+        <div className="modal-body modal-scroll">
           <div className="detail-grid">
             <div>
               <small>Recipient</small>
@@ -274,23 +371,7 @@ function ViewShipmentModal({
             </div>
           </div>
 
-          <div className="detail-sub">Delivery progress</div>
-          {isDelayed ? (
-            <div className="delay-banner">
-              This shipment is currently marked as <b>Delayed</b>.
-            </div>
-          ) : (
-            <ol className="timeline">
-              {PROGRESS.map((st, i) => (
-                <li key={st} className={i <= currentIndex ? "done" : ""}>
-                  <span className="dot" />
-                  <span>{st}</span>
-                </li>
-              ))}
-            </ol>
-          )}
-
-          <div className="field" style={{ marginTop: 20 }}>
+          <div className="field" style={{ marginTop: 18 }}>
             <label>Update status</label>
             <select
               value={shipment.status}
@@ -305,6 +386,95 @@ function ViewShipmentModal({
               ))}
             </select>
           </div>
+
+          <div className="steps-head">
+            <div className="detail-sub" style={{ margin: 0 }}>
+              Tracking steps
+            </div>
+            {!adding && editId === null && (
+              <button className="rowbtn" onClick={startAdd}>
+                + Add step
+              </button>
+            )}
+          </div>
+
+          {adding && (
+            <StepEditor
+              initial={{ stage: "in_transit", title: "", location: "", timestamp: fmtDateTime() }}
+              onSave={(draft) => {
+                onAddEvent(shipment.trackingId, draft);
+                setAdding(false);
+              }}
+              onCancel={() => setAdding(false)}
+            />
+          )}
+
+          {events.length === 0 && !adding ? (
+            <p style={{ color: "var(--muted)", fontSize: 13 }}>
+              No tracking steps yet. Add the first step customers will see.
+            </p>
+          ) : (
+            <ul className="steplist">
+              {events.map((e, i) =>
+                editId === e.id ? (
+                  <li key={e.id}>
+                    <StepEditor
+                      initial={{
+                        stage: e.stage,
+                        title: e.title,
+                        location: e.location,
+                        timestamp: e.timestamp,
+                      }}
+                      onSave={(draft) => {
+                        onUpdateEvent(shipment.trackingId, e.id, draft);
+                        setEditId(null);
+                      }}
+                      onCancel={() => setEditId(null)}
+                    />
+                  </li>
+                ) : (
+                  <li key={e.id} className="step">
+                    <div className="step-main">
+                      <span className={`stagetag stage-${e.stage}`}>{stageLabel[e.stage]}</span>
+                      <div>
+                        <div className="step-title">{e.title}</div>
+                        <div className="step-meta">
+                          {e.location ? `${e.location} • ` : ""}
+                          {e.timestamp}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="step-ctrls">
+                      <button
+                        title="Move up"
+                        onClick={() => onMoveEvent(shipment.trackingId, e.id, "up")}
+                        disabled={i === 0}
+                      >
+                        ↑
+                      </button>
+                      <button
+                        title="Move down"
+                        onClick={() => onMoveEvent(shipment.trackingId, e.id, "down")}
+                        disabled={i === events.length - 1}
+                      >
+                        ↓
+                      </button>
+                      <button title="Edit" onClick={() => { setAdding(false); setEditId(e.id); }}>
+                        Edit
+                      </button>
+                      <button
+                        title="Delete"
+                        className="danger"
+                        onClick={() => onDeleteEvent(shipment.trackingId, e.id)}
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  </li>
+                ),
+              )}
+            </ul>
+          )}
         </div>
         <div className="modal-foot">
           <button className="btn" onClick={onClose}>
@@ -387,13 +557,31 @@ export default function AdminDashboard() {
   const [tab, setTab] = useState<AdminTab>("overview");
   const [menuOpen, setMenuOpen] = useState(false);
   const [shipments, setShipments] = useState<Shipment[]>(sampleShipments);
+  const [hydrated, setHydrated] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
   const [viewId, setViewId] = useState<string | null>(null);
   const viewing = shipments.find((s) => s.trackingId === viewId) ?? null;
 
-  const addShipment = (data: Omit<Shipment, "trackingId" | "lastUpdate">) => {
+  // Load any saved shipments (shared with the public tracking page), then persist changes.
+  useEffect(() => {
+    setShipments(loadShipments());
+    setHydrated(true);
+  }, []);
+  useEffect(() => {
+    if (hydrated) saveShipments(shipments);
+  }, [shipments, hydrated]);
+
+  const addShipment = (data: Omit<Shipment, "trackingId" | "lastUpdate" | "events">) => {
+    const trackingId = genTrackingId();
+    const firstEvent: TrackingEvent = {
+      id: makeEventId(),
+      stage: "received",
+      title: "Shipment booked",
+      location: data.destination,
+      timestamp: fmtDateTime(),
+    };
     setShipments((prev) => [
-      { ...data, trackingId: genTrackingId(), lastUpdate: nowLabel() },
+      { ...data, trackingId, lastUpdate: nowLabel(), events: [firstEvent] },
       ...prev,
     ]);
     setShowCreate(false);
@@ -404,6 +592,54 @@ export default function AdminDashboard() {
       prev.map((s) =>
         s.trackingId === trackingId ? { ...s, status, lastUpdate: nowLabel() } : s,
       ),
+    );
+  };
+
+  const addEvent = (trackingId: string, ev: Omit<TrackingEvent, "id">) => {
+    setShipments((prev) =>
+      prev.map((s) =>
+        s.trackingId === trackingId
+          ? { ...s, events: [...s.events, { ...ev, id: makeEventId() }], lastUpdate: nowLabel() }
+          : s,
+      ),
+    );
+  };
+
+  const updateEvent = (trackingId: string, id: string, patch: Partial<TrackingEvent>) => {
+    setShipments((prev) =>
+      prev.map((s) =>
+        s.trackingId === trackingId
+          ? {
+              ...s,
+              events: s.events.map((e) => (e.id === id ? { ...e, ...patch } : e)),
+              lastUpdate: nowLabel(),
+            }
+          : s,
+      ),
+    );
+  };
+
+  const deleteEvent = (trackingId: string, id: string) => {
+    setShipments((prev) =>
+      prev.map((s) =>
+        s.trackingId === trackingId
+          ? { ...s, events: s.events.filter((e) => e.id !== id), lastUpdate: nowLabel() }
+          : s,
+      ),
+    );
+  };
+
+  const moveEvent = (trackingId: string, id: string, dir: "up" | "down") => {
+    setShipments((prev) =>
+      prev.map((s) => {
+        if (s.trackingId !== trackingId) return s;
+        const i = s.events.findIndex((e) => e.id === id);
+        const j = dir === "up" ? i - 1 : i + 1;
+        if (i < 0 || j < 0 || j >= s.events.length) return s;
+        const events = [...s.events];
+        [events[i], events[j]] = [events[j], events[i]];
+        return { ...s, events, lastUpdate: nowLabel() };
+      }),
     );
   };
 
@@ -517,6 +753,10 @@ export default function AdminDashboard() {
           shipment={viewing}
           onClose={() => setViewId(null)}
           onStatusChange={updateStatus}
+          onAddEvent={addEvent}
+          onUpdateEvent={updateEvent}
+          onDeleteEvent={deleteEvent}
+          onMoveEvent={moveEvent}
         />
       )}
     </div>
