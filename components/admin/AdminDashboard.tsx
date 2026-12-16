@@ -51,12 +51,21 @@ function LogoutIcon() {
   );
 }
 
+const PROGRESS: ShipmentStatus[] = [
+  "Awaiting pickup",
+  "In transit",
+  "Out for delivery",
+  "Delivered",
+];
+
 function ShipmentTable({
   shipments,
   onStatusChange,
+  onView,
 }: {
   shipments: Shipment[];
   onStatusChange?: (trackingId: string, status: ShipmentStatus) => void;
+  onView?: (trackingId: string) => void;
 }) {
   if (shipments.length === 0) {
     return (
@@ -79,6 +88,7 @@ function ShipmentTable({
             <th>Service</th>
             <th>Status</th>
             <th>Last update</th>
+            {onView && <th aria-label="Actions" />}
           </tr>
         </thead>
         <tbody>
@@ -113,6 +123,13 @@ function ShipmentTable({
                 )}
               </td>
               <td style={{ whiteSpace: "nowrap", color: "var(--muted)" }}>{s.lastUpdate}</td>
+              {onView && (
+                <td style={{ textAlign: "right" }}>
+                  <button className="rowbtn" onClick={() => onView(s.trackingId)}>
+                    View
+                  </button>
+                </td>
+              )}
             </tr>
           ))}
         </tbody>
@@ -211,16 +228,106 @@ function CreateShipmentModal({
   );
 }
 
+function ViewShipmentModal({
+  shipment,
+  onClose,
+  onStatusChange,
+}: {
+  shipment: Shipment;
+  onClose: () => void;
+  onStatusChange: (trackingId: string, status: ShipmentStatus) => void;
+}) {
+  const isDelayed = shipment.status === "Delayed";
+  const currentIndex = PROGRESS.indexOf(shipment.status);
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal modal-lg" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-head">
+          <div>
+            <h3 style={{ marginBottom: 7 }}>{shipment.trackingId}</h3>
+            <span className={`status stone-${statusTone[shipment.status]}`}>
+              {shipment.status}
+            </span>
+          </div>
+          <button className="modal-x" onClick={onClose} aria-label="Close">
+            ×
+          </button>
+        </div>
+        <div className="modal-body">
+          <div className="detail-grid">
+            <div>
+              <small>Recipient</small>
+              <b>{shipment.recipient || "—"}</b>
+            </div>
+            <div>
+              <small>Destination</small>
+              <b>{shipment.destination}</b>
+            </div>
+            <div>
+              <small>Service</small>
+              <b>{shipment.service}</b>
+            </div>
+            <div>
+              <small>Last update</small>
+              <b>{shipment.lastUpdate}</b>
+            </div>
+          </div>
+
+          <div className="detail-sub">Delivery progress</div>
+          {isDelayed ? (
+            <div className="delay-banner">
+              This shipment is currently marked as <b>Delayed</b>.
+            </div>
+          ) : (
+            <ol className="timeline">
+              {PROGRESS.map((st, i) => (
+                <li key={st} className={i <= currentIndex ? "done" : ""}>
+                  <span className="dot" />
+                  <span>{st}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+
+          <div className="field" style={{ marginTop: 20 }}>
+            <label>Update status</label>
+            <select
+              value={shipment.status}
+              onChange={(e) =>
+                onStatusChange(shipment.trackingId, e.target.value as ShipmentStatus)
+              }
+            >
+              {SHIPMENT_STATUSES.map((st) => (
+                <option key={st} value={st}>
+                  {st}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <div className="modal-foot">
+          <button className="btn" onClick={onClose}>
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function TabContent({
   tab,
   shipments,
   onStatusChange,
   onNewShipment,
+  onView,
 }: {
   tab: AdminTab;
   shipments: Shipment[];
   onStatusChange: (trackingId: string, status: ShipmentStatus) => void;
   onNewShipment: () => void;
+  onView: (trackingId: string) => void;
 }) {
   if (tab === "overview") {
     return (
@@ -242,7 +349,7 @@ function TabContent({
           ))}
         </div>
         <h2 style={{ fontSize: 20, margin: "25px 0 12px" }}>Recent shipments</h2>
-        <ShipmentTable shipments={shipments.slice(0, 5)} />
+        <ShipmentTable shipments={shipments.slice(0, 5)} onView={onView} />
         <p style={{ fontSize: 12, color: "var(--muted)", marginTop: 15 }}>
           Headline figures are illustrative sample data.
         </p>
@@ -265,7 +372,11 @@ function TabContent({
           + New shipment
         </button>
       </div>
-      <ShipmentTable shipments={shipments} onStatusChange={onStatusChange} />
+      <ShipmentTable
+        shipments={shipments}
+        onStatusChange={onStatusChange}
+        onView={onView}
+      />
     </>
   );
 }
@@ -277,6 +388,8 @@ export default function AdminDashboard() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [shipments, setShipments] = useState<Shipment[]>(sampleShipments);
   const [showCreate, setShowCreate] = useState(false);
+  const [viewId, setViewId] = useState<string | null>(null);
+  const viewing = shipments.find((s) => s.trackingId === viewId) ?? null;
 
   const addShipment = (data: Omit<Shipment, "trackingId" | "lastUpdate">) => {
     setShipments((prev) => [
@@ -391,11 +504,20 @@ export default function AdminDashboard() {
           shipments={shipments}
           onStatusChange={updateStatus}
           onNewShipment={() => setShowCreate(true)}
+          onView={setViewId}
         />
       </main>
 
       {showCreate && (
         <CreateShipmentModal onClose={() => setShowCreate(false)} onCreate={addShipment} />
+      )}
+
+      {viewing && (
+        <ViewShipmentModal
+          shipment={viewing}
+          onClose={() => setViewId(null)}
+          onStatusChange={updateStatus}
+        />
       )}
     </div>
   );
