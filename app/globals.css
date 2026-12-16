@@ -125,7 +125,29 @@
 table{width:100%;border-collapse:collapse;min-width:550px}
 th,td{text-align:left;padding:14px;border-bottom:1px solid var(--line);font-size:13px}
 th{background:#fafafa;color:#59616b}
-.status{display:inline-block;padding:4px 9px;border-radius:20px;background:#e9f6ee;color:#16784f;font-weight:700;font-size:11px}
+.status{display:inline-block;padding:4px 10px;border-radius:20px;background:#e9f6ee;color:#16784f;font-weight:700;font-size:11px}
+/* Shipment status tones (shared by badge + editable select) */
+.stone-pickup{background-color:#fff4e5;color:#b45309}
+.stone-transit{background-color:#e6f0ff;color:#1d4ed8}
+.stone-delivery{background-color:#efeaff;color:#6d28d9}
+.stone-delivered{background-color:#e9f6ee;color:#16784f}
+.stone-delayed{background-color:#fdeaea;color:#b91c1c}
+.status-select{appearance:none;-webkit-appearance:none;border:0;border-radius:20px;padding:7px 30px 7px 13px;font-family:inherit;font-weight:700;font-size:12px;cursor:pointer;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23555' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:right 11px center}
+.status-select:focus-visible{outline:2px solid var(--navy2);outline-offset:1px}
+.status-select option{background:#fff;color:var(--ink);font-weight:600}
+.tab-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.modal-overlay{position:fixed;inset:0;background:rgba(12,26,46,.5);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:60;animation:modalfade .15s ease}
+.modal{background:#fff;border-radius:16px;width:min(460px,100%);box-shadow:0 24px 60px rgba(12,26,46,.3);overflow:hidden;animation:modalpop .18s cubic-bezier(.2,.7,.2,1)}
+@keyframes modalfade{from{opacity:0}to{opacity:1}}
+@keyframes modalpop{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--line)}
+.modal-head h3{margin:0;font-size:19px}
+.modal-x{background:#f1f3f6;border:0;width:32px;height:32px;border-radius:9px;cursor:pointer;font-size:19px;line-height:1;color:#59616b}
+.modal-x:hover{background:#e7eaef}
+.modal-body{padding:20px 24px}
+.modal-body .field{margin-bottom:14px}
+.modal-foot{display:flex;gap:10px;justify-content:flex-end;padding:16px 24px;border-top:1px solid var(--line);background:#fafbfc}
+.modal-foot .btn{padding:11px 20px}
 .loginpage{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;background:white}
 .loginvisual{background:linear-gradient(145deg,#a91625,#e52b3a);color:white;padding:55px;display:flex;flex-direction:column;justify-content:space-between}
 .loginvisual h1{font-size:42px;line-height:1.1;max-width:440px}

@@ -7,9 +7,26 @@ import {
   sampleShipments,
   sampleStats,
   adminTabCopy,
+  statusTone,
+  SHIPMENT_STATUSES,
   type AdminTab,
+  type Shipment,
+  type ShipmentStatus,
 } from "@/lib/sampleData";
 import { ADMIN_SESSION_KEY } from "./LoginForm";
+
+function genTrackingId() {
+  const n = Math.floor(100000000 + Math.random() * 900000000);
+  return `SX${n}`;
+}
+
+function nowLabel() {
+  return new Date().toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
 
 const NAV_TABS: { tab: AdminTab; label: string }[] = [
   { tab: "overview", label: "Overview" },
@@ -34,7 +51,24 @@ function LogoutIcon() {
   );
 }
 
-function ShipmentTable() {
+function ShipmentTable({
+  shipments,
+  onStatusChange,
+}: {
+  shipments: Shipment[];
+  onStatusChange?: (trackingId: string, status: ShipmentStatus) => void;
+}) {
+  if (shipments.length === 0) {
+    return (
+      <div className="panel" style={{ marginTop: 4, textAlign: "center" }}>
+        <b>No shipments yet</b>
+        <p style={{ color: "var(--muted)", margin: "6px 0 0" }}>
+          Create your first shipment to see it here.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="tablewrap">
       <table>
@@ -42,19 +76,43 @@ function ShipmentTable() {
           <tr>
             <th>Tracking ID</th>
             <th>Destination</th>
-            <th>Last update</th>
+            <th>Service</th>
             <th>Status</th>
+            <th>Last update</th>
           </tr>
         </thead>
         <tbody>
-          {sampleShipments.map((s) => (
+          {shipments.map((s) => (
             <tr key={s.trackingId}>
-              <td>{s.trackingId}</td>
-              <td>{s.destination}</td>
-              <td>{s.lastUpdate}</td>
+              <td style={{ fontWeight: 700 }}>{s.trackingId}</td>
               <td>
-                <span className="status">{s.status}</span>
+                <div style={{ fontWeight: 600 }}>{s.destination}</div>
+                {s.recipient && (
+                  <div style={{ fontSize: 12, color: "var(--muted)" }}>{s.recipient}</div>
+                )}
               </td>
+              <td>{s.service}</td>
+              <td>
+                {onStatusChange ? (
+                  <select
+                    className={`status-select stone-${statusTone[s.status]}`}
+                    value={s.status}
+                    onChange={(e) =>
+                      onStatusChange(s.trackingId, e.target.value as ShipmentStatus)
+                    }
+                    aria-label={`Status for ${s.trackingId}`}
+                  >
+                    {SHIPMENT_STATUSES.map((st) => (
+                      <option key={st} value={st}>
+                        {st}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <span className={`status stone-${statusTone[s.status]}`}>{s.status}</span>
+                )}
+              </td>
+              <td style={{ whiteSpace: "nowrap", color: "var(--muted)" }}>{s.lastUpdate}</td>
             </tr>
           ))}
         </tbody>
@@ -63,7 +121,107 @@ function ShipmentTable() {
   );
 }
 
-function TabContent({ tab }: { tab: AdminTab }) {
+function CreateShipmentModal({
+  onClose,
+  onCreate,
+}: {
+  onClose: () => void;
+  onCreate: (data: Omit<Shipment, "trackingId" | "lastUpdate">) => void;
+}) {
+  const [recipient, setRecipient] = useState("");
+  const [destination, setDestination] = useState("");
+  const [service, setService] = useState("Standard");
+  const [status, setStatus] = useState<ShipmentStatus>("Awaiting pickup");
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!destination.trim()) return;
+    onCreate({
+      recipient: recipient.trim(),
+      destination: destination.trim(),
+      service,
+      status,
+    });
+  };
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-head">
+          <h3>Create shipment</h3>
+          <button className="modal-x" onClick={onClose} aria-label="Close">
+            ×
+          </button>
+        </div>
+        <form onSubmit={submit}>
+          <div className="modal-body">
+            <div className="field">
+              <label>Recipient name</label>
+              <input
+                value={recipient}
+                onChange={(e) => setRecipient(e.target.value)}
+                placeholder="e.g. Adaeze Okoro"
+              />
+            </div>
+            <div className="field">
+              <label>Destination *</label>
+              <input
+                value={destination}
+                onChange={(e) => setDestination(e.target.value)}
+                placeholder="e.g. Lagos, NG"
+                required
+              />
+            </div>
+            <div className="field">
+              <label>Service</label>
+              <select value={service} onChange={(e) => setService(e.target.value)}>
+                <option>Standard</option>
+                <option>Express</option>
+                <option>Same-day</option>
+              </select>
+            </div>
+            <div className="field">
+              <label>Initial status</label>
+              <select
+                value={status}
+                onChange={(e) => setStatus(e.target.value as ShipmentStatus)}
+              >
+                {SHIPMENT_STATUSES.map((st) => (
+                  <option key={st} value={st}>
+                    {st}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <p style={{ fontSize: 12, color: "var(--muted)", margin: "4px 0 0" }}>
+              A tracking ID is generated automatically.
+            </p>
+          </div>
+          <div className="modal-foot">
+            <button type="button" className="btn ghost" onClick={onClose}>
+              Cancel
+            </button>
+            <button type="submit" className="btn">
+              Create shipment
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function TabContent({
+  tab,
+  shipments,
+  onStatusChange,
+  onNewShipment,
+}: {
+  tab: AdminTab;
+  shipments: Shipment[];
+  onStatusChange: (trackingId: string, status: ShipmentStatus) => void;
+  onNewShipment: () => void;
+}) {
   if (tab === "overview") {
     return (
       <>
@@ -84,9 +242,9 @@ function TabContent({ tab }: { tab: AdminTab }) {
           ))}
         </div>
         <h2 style={{ fontSize: 20, margin: "25px 0 12px" }}>Recent shipments</h2>
-        <ShipmentTable />
+        <ShipmentTable shipments={shipments.slice(0, 5)} />
         <p style={{ fontSize: 12, color: "var(--muted)", marginTop: 15 }}>
-          All dashboard figures and records are illustrative sample data.
+          Headline figures are illustrative sample data.
         </p>
       </>
     );
@@ -95,19 +253,19 @@ function TabContent({ tab }: { tab: AdminTab }) {
   const copy = adminTabCopy[tab];
   return (
     <>
-      <div className="eyebrow">Admin console</div>
-      <h1 style={{ margin: "5px 0" }}>{copy.title}</h1>
-      <p style={{ color: "var(--muted)" }}>{copy.desc}</p>
-      {tab === "shipments" ? (
-        <ShipmentTable />
-      ) : (
-        <div className="panel" style={{ marginTop: 20 }}>
-          <b>{copy.title} module</b>
-          <p style={{ color: "var(--muted)" }}>
-            This section is a UI placeholder ready for backend integration.
+      <div className="tab-head">
+        <div>
+          <div className="eyebrow">Admin console</div>
+          <h1 style={{ margin: "5px 0" }}>{copy.title}</h1>
+          <p style={{ color: "var(--muted)", margin: 0 }}>
+            Create shipments and update their status in real time.
           </p>
         </div>
-      )}
+        <button className="btn" onClick={onNewShipment}>
+          + New shipment
+        </button>
+      </div>
+      <ShipmentTable shipments={shipments} onStatusChange={onStatusChange} />
     </>
   );
 }
@@ -117,6 +275,24 @@ export default function AdminDashboard() {
   const [authed, setAuthed] = useState<boolean | null>(null);
   const [tab, setTab] = useState<AdminTab>("overview");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [shipments, setShipments] = useState<Shipment[]>(sampleShipments);
+  const [showCreate, setShowCreate] = useState(false);
+
+  const addShipment = (data: Omit<Shipment, "trackingId" | "lastUpdate">) => {
+    setShipments((prev) => [
+      { ...data, trackingId: genTrackingId(), lastUpdate: nowLabel() },
+      ...prev,
+    ]);
+    setShowCreate(false);
+  };
+
+  const updateStatus = (trackingId: string, status: ShipmentStatus) => {
+    setShipments((prev) =>
+      prev.map((s) =>
+        s.trackingId === trackingId ? { ...s, status, lastUpdate: nowLabel() } : s,
+      ),
+    );
+  };
 
   useEffect(() => {
     let ok = false;
@@ -210,8 +386,17 @@ export default function AdminDashboard() {
       </header>
 
       <main className="adminmain">
-        <TabContent tab={tab} />
+        <TabContent
+          tab={tab}
+          shipments={shipments}
+          onStatusChange={updateStatus}
+          onNewShipment={() => setShowCreate(true)}
+        />
       </main>
+
+      {showCreate && (
+        <CreateShipmentModal onClose={() => setShowCreate(false)} onCreate={addShipment} />
+      )}
     </div>
   );
 }

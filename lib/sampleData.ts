@@ -1,17 +1,38 @@
 // Illustrative sample data for the admin console UI.
 // Replaced by live NeonDB-backed data in the API phase.
 
+export const SHIPMENT_STATUSES = [
+  "Awaiting pickup",
+  "In transit",
+  "Out for delivery",
+  "Delivered",
+  "Delayed",
+] as const;
+
+export type ShipmentStatus = (typeof SHIPMENT_STATUSES)[number];
+
+// Tone suffix used for status badge / select colouring (see .stone-* in globals.css).
+export const statusTone: Record<ShipmentStatus, string> = {
+  "Awaiting pickup": "pickup",
+  "In transit": "transit",
+  "Out for delivery": "delivery",
+  Delivered: "delivered",
+  Delayed: "delayed",
+};
+
 export type Shipment = {
   trackingId: string;
+  recipient: string;
   destination: string;
+  service: string;
   lastUpdate: string;
-  status: string;
+  status: ShipmentStatus;
 };
 
 export const sampleShipments: Shipment[] = [
-  { trackingId: "33X100045672", destination: "Sydney NSW", lastUpdate: "In transit", status: "Moving" },
-  { trackingId: "33X100045673", destination: "Melbourne VIC", lastUpdate: "Ready for collection", status: "Awaiting pickup" },
-  { trackingId: "33X100045674", destination: "Brisbane QLD", lastUpdate: "Delivered", status: "Complete" },
+  { trackingId: "SX100045672", recipient: "Adaeze Okoro", destination: "Lagos, NG", service: "Express", lastUpdate: "15 Dec 2026", status: "In transit" },
+  { trackingId: "SX100045673", recipient: "James Bello", destination: "London, UK", service: "Standard", lastUpdate: "14 Dec 2026", status: "Awaiting pickup" },
+  { trackingId: "SX100045674", recipient: "Ngozi Eze", destination: "Abuja, NG", service: "Express", lastUpdate: "13 Dec 2026", status: "Delivered" },
 ];
 
 export type Stat = {
