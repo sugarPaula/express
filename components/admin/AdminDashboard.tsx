@@ -11,9 +11,9 @@ import {
 } from "@/lib/sampleData";
 import { ADMIN_SESSION_KEY } from "./LoginForm";
 
-const SIDEBAR: { tab: AdminTab; icon: string; label: string }[] = [
-  { tab: "overview", icon: "▦", label: "Overview" },
-  { tab: "shipments", icon: "▣", label: "Shipments" },
+const NAV_TABS: { tab: AdminTab; label: string }[] = [
+  { tab: "overview", label: "Overview" },
+  { tab: "shipments", label: "Shipments" },
 ];
 
 function ShipmentTable() {
@@ -98,6 +98,7 @@ export default function AdminDashboard() {
   const router = useRouter();
   const [authed, setAuthed] = useState<boolean | null>(null);
   const [tab, setTab] = useState<AdminTab>("overview");
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     let ok = false;
@@ -125,36 +126,75 @@ export default function AdminDashboard() {
   // Until the session check resolves, render nothing to avoid a flash of admin UI.
   if (!authed) return null;
 
+  const selectTab = (next: AdminTab) => {
+    setTab(next);
+    setMenuOpen(false);
+  };
+
   return (
     <div className="admin-shell">
-      <div className="admin-top">
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 12 }}>
-          <Logo white asLink={false} height={34} />
-          <span className="adminbadge">ADMIN</span>
-        </span>
-        <div>
-          <span style={{ fontSize: 13, marginRight: 14 }}>Signed in as Demo Admin</span>
-          <button className="btn secondary" onClick={logout}>
-            Log out
+      <header className="admin-nav">
+        <div className="admin-nav-inner">
+          <div className="admin-brand">
+            <Logo white asLink={false} height={30} />
+            <span className="adminbadge">ADMIN</span>
+          </div>
+
+          <nav className="admin-tabs">
+            {NAV_TABS.map((item) => (
+              <button
+                key={item.tab}
+                className={`admin-tab${tab === item.tab ? " active" : ""}`}
+                onClick={() => selectTab(item.tab)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
+
+          <div className="admin-actions">
+            <span className="admin-who">Signed in as Demo Admin</span>
+            <button className="admin-logout" onClick={logout}>
+              Log out
+            </button>
+          </div>
+
+          <button
+            className="admin-burger"
+            aria-label="Toggle navigation"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            <span />
+            <span />
+            <span />
           </button>
         </div>
-      </div>
-      <div className="admin-layout">
-        <aside className="sidebar">
-          {SIDEBAR.map((item) => (
-            <a
-              key={item.tab}
-              className={tab === item.tab ? "active" : ""}
-              onClick={() => setTab(item.tab)}
-            >
-              {item.icon} &nbsp; {item.label}
-            </a>
-          ))}
-        </aside>
-        <main className="adminmain">
-          <TabContent tab={tab} />
-        </main>
-      </div>
+
+        {menuOpen && (
+          <nav className="admin-tabs-mobile">
+            {NAV_TABS.map((item) => (
+              <button
+                key={item.tab}
+                className={`admin-tab${tab === item.tab ? " active" : ""}`}
+                onClick={() => selectTab(item.tab)}
+              >
+                {item.label}
+              </button>
+            ))}
+            <div className="admin-mobile-foot">
+              <span className="admin-who">Signed in as Demo Admin</span>
+              <button className="admin-logout" onClick={logout}>
+                Log out
+              </button>
+            </div>
+          </nav>
+        )}
+      </header>
+
+      <main className="adminmain">
+        <TabContent tab={tab} />
+      </main>
     </div>
   );
 }
