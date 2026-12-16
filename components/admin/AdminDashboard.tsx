@@ -663,7 +663,7 @@ export default function AdminDashboard() {
     } catch {
       /* ignore */
     }
-    router.push("/admin/login");
+    router.push("/");
   };
 
   // Until the session check resolves, render nothing to avoid a flash of admin UI.

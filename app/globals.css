@@ -237,9 +237,11 @@ th{background:#fafafa;color:#59616b}
 .trackhint{font-size:13px;color:var(--muted);margin-top:16px}
 .linklike{background:none;border:0;color:var(--red);font-family:inherit;font-weight:700;font-size:13px;cursor:pointer;padding:0;text-decoration:underline}
 .loginpage{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;background:white}
-.loginvisual{background:linear-gradient(145deg,#a91625,#e52b3a);color:white;padding:55px;display:flex;flex-direction:column;justify-content:space-between}
-.loginvisual h1{font-size:42px;line-height:1.1;max-width:440px}
-.loginvisual p{color:#ffe4e6;max-width:420px}
+.loginvisual{background:radial-gradient(900px 420px at 12% 8%,rgba(196,241,53,.12),transparent 60%),linear-gradient(160deg,#102338,#0c1a2e);color:#fff;padding:55px;display:flex;flex-direction:column;justify-content:space-between}
+.loginvisual h1{font-size:46px;line-height:1.05;max-width:440px;margin:16px 0 14px;font-weight:800}
+.loginvisual p{color:#c7d1de;max-width:420px}
+.loginvisual small{color:#8c9bb0}
+.loginbadge{display:inline-block;font-size:11px;letter-spacing:1.4px;font-weight:800;background:var(--lime);color:var(--navy2);padding:6px 12px;border-radius:20px}
 .loginbox{display:grid;place-items:center;padding:30px}
 .loginform{width:min(390px,100%)}
 .loginform h2{font-size:29px;margin:0 0 5px}

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import Logo from "@/components/Logo";
 // Demo-only, front-end credentials. Replaced by real auth in the API phase.
 export const DEMO_EMAIL = "admin@swiftexpress-demo.com";
 export const DEMO_PASSWORD = "Demo123!";
@@ -31,19 +32,9 @@ export default function LoginForm() {
   return (
     <div className="loginpage">
       <div className="loginvisual">
-        <div
-          style={{
-            fontSize: 26,
-            fontWeight: 900,
-            fontStyle: "italic",
-            letterSpacing: "-0.5px",
-            color: "#fff",
-          }}
-        >
-          SwiftExpress <span style={{ fontWeight: 700 }}>Delivery</span>
-        </div>
+        <Logo white asLink={false} height={32} />
         <div>
-          <div className="adminbadge">STAFF ACCESS</div>
+          <span className="loginbadge">STAFF ACCESS</span>
           <h1>Admin console</h1>
           <p>
             Manage portal activity, review sample delivery records and monitor service
