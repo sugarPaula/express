@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Logo from "@/components/Logo";
 import {
@@ -15,8 +14,6 @@ import { ADMIN_SESSION_KEY } from "./LoginForm";
 const SIDEBAR: { tab: AdminTab; icon: string; label: string }[] = [
   { tab: "overview", icon: "▦", label: "Overview" },
   { tab: "shipments", icon: "▣", label: "Shipments" },
-  { tab: "customers", icon: "♙", label: "Customers" },
-  { tab: "reports", icon: "▤", label: "Reports" },
 ];
 
 function ShipmentTable() {
@@ -153,7 +150,6 @@ export default function AdminDashboard() {
               {item.icon} &nbsp; {item.label}
             </a>
           ))}
-          <Link href="/">↗ &nbsp; Public website</Link>
         </aside>
         <main className="adminmain">
           <TabContent tab={tab} />

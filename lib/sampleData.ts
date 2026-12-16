@@ -27,17 +27,9 @@ export const sampleStats: Stat[] = [
   { label: "Open support cases", value: "42", note: "Demo records" },
 ];
 
-export type AdminTab = "overview" | "shipments" | "customers" | "reports";
+export type AdminTab = "overview" | "shipments";
 
 export const adminTabCopy: Record<AdminTab, { title: string; desc: string }> = {
   overview: { title: "Overview", desc: "A snapshot of activity in this demo portal." },
   shipments: { title: "Shipments", desc: "Review and monitor sample parcel records." },
-  customers: {
-    title: "Customers",
-    desc: "Customer management area — connect your customer database to enable real records.",
-  },
-  reports: {
-    title: "Reports",
-    desc: "Reporting workspace — connect analytics data to display live operational reports.",
-  },
 };
