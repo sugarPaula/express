@@ -6,9 +6,6 @@ import { useRouter } from "next/navigation";
 import Logo from "@/components/Logo";
 import { apiLogin } from "@/lib/apiClient";
 
-// Default demo credentials (overridable server-side via ADMIN_EMAIL / ADMIN_PASSWORD).
-export const DEMO_EMAIL = "admin@swiftexpress-demo.com";
-export const DEMO_PASSWORD = "Demo123!";
 export const ADMIN_SESSION_KEY = "swiftexpress_admin";
 
 export default function LoginForm() {
@@ -31,7 +28,7 @@ export default function LoginForm() {
       }
       router.push("/admin/dashboard");
     } catch {
-      setError("Invalid credentials. Please try the demo login shown below.");
+      setError("Invalid credentials. Please check your email and password.");
       setBusy(false);
     }
   };
@@ -79,17 +76,6 @@ export default function LoginForm() {
             {busy ? "Signing in…" : "Log in to admin"}
           </button>
           <div className={error ? "notice show" : "notice"}>{error}</div>
-          <div className="hint">
-            <b>Demo credentials</b>
-            <br />
-            Email: {DEMO_EMAIL}
-            <br />
-            Password: {DEMO_PASSWORD}
-            <br />
-            <br />
-            This is a front-end demonstration only. Do not use real passwords or sensitive
-            data.
-          </div>
           <p style={{ marginTop: 22 }}>
             <Link href="/" style={{ color: "var(--red)", fontWeight: 700 }}>
               ← Back to public website
