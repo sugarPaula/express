@@ -4,7 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Logo from "@/components/Logo";
-// Demo-only, front-end credentials. Replaced by real auth in the API phase.
+import { apiLogin } from "@/lib/apiClient";
+
+// Default demo credentials (overridable server-side via ADMIN_EMAIL / ADMIN_PASSWORD).
 export const DEMO_EMAIL = "admin@swiftexpress-demo.com";
 export const DEMO_PASSWORD = "Demo123!";
 export const ADMIN_SESSION_KEY = "swiftexpress_admin";
@@ -14,18 +16,23 @@ export default function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (email === DEMO_EMAIL && password === DEMO_PASSWORD) {
+    setBusy(true);
+    setError(null);
+    try {
+      await apiLogin(email, password);
       try {
         sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
       } catch {
         /* sessionStorage may be unavailable; navigation still proceeds */
       }
       router.push("/admin/dashboard");
-    } else {
-      setError("Invalid demo credentials. Please try the demo login shown below.");
+    } catch {
+      setError("Invalid credentials. Please try the demo login shown below.");
+      setBusy(false);
     }
   };
 
@@ -68,7 +75,9 @@ export default function LoginForm() {
               required
             />
           </div>
-          <button className="btn">Log in to admin</button>
+          <button className="btn" disabled={busy}>
+            {busy ? "Signing in…" : "Log in to admin"}
+          </button>
           <div className={error ? "notice show" : "notice"}>{error}</div>
           <div className="hint">
             <b>Demo credentials</b>

@@ -3,58 +3,29 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Logo from "@/components/Logo";
+import { adminTabCopy, type AdminTab } from "@/lib/sampleData";
 import {
-  sampleShipments,
-  sampleStats,
-  adminTabCopy,
   statusTone,
   stageLabel,
   TRACKING_STAGES,
   SHIPMENT_STATUSES,
-  type AdminTab,
   type Shipment,
   type ShipmentStatus,
   type StageKey,
-  type TrackingEvent,
-} from "@/lib/sampleData";
-import { loadShipments, saveShipments } from "@/lib/shipmentsStore";
+  type NewEventInput,
+} from "@/lib/types";
+import { fmtDateTime, toInputValue } from "@/lib/datetime";
+import {
+  apiListShipments,
+  apiCreateShipment,
+  apiUpdateStatus,
+  apiAddEvent,
+  apiUpdateEvent,
+  apiDeleteEvent,
+  apiReorderEvents,
+  apiLogout,
+} from "@/lib/apiClient";
 import { ADMIN_SESSION_KEY } from "./LoginForm";
-
-const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const MO = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-function genTrackingId() {
-  const n = Math.floor(100000000 + Math.random() * 900000000);
-  return `SX${n}`;
-}
-
-function makeEventId() {
-  return `e${Date.now()}${Math.floor(Math.random() * 1000)}`;
-}
-
-function nowLabel() {
-  return new Date().toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-}
-
-function fmtDateTime(d = new Date()) {
-  let h = d.getHours();
-  const ap = h < 12 ? "am" : "pm";
-  h = h % 12 || 12;
-  const mm = d.getMinutes().toString().padStart(2, "0");
-  return `${WD[d.getDay()]} ${d.getDate()} ${MO[d.getMonth()]}, ${h}.${mm}${ap}`;
-}
-
-// Local "YYYY-MM-DDTHH:mm" value for a <input type="datetime-local">.
-function toInputValue(d = new Date()) {
-  const pad = (n: number) => n.toString().padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(
-    d.getHours(),
-  )}:${pad(d.getMinutes())}`;
-}
 
 const NAV_TABS: { tab: AdminTab; label: string }[] = [
   { tab: "overview", label: "Overview" },
@@ -257,7 +228,7 @@ function StepEditor({
   onCancel,
 }: {
   initial: StepDraft;
-  onSave: (ev: Omit<TrackingEvent, "id">) => void;
+  onSave: (ev: NewEventInput) => void;
   onCancel: () => void;
 }) {
   const [draft, setDraft] = useState<StepDraft>(initial);
@@ -338,8 +309,8 @@ function ViewShipmentModal({
   shipment: Shipment;
   onClose: () => void;
   onStatusChange: (trackingId: string, status: ShipmentStatus) => void;
-  onAddEvent: (trackingId: string, ev: Omit<TrackingEvent, "id">) => void;
-  onUpdateEvent: (trackingId: string, id: string, patch: Partial<TrackingEvent>) => void;
+  onAddEvent: (trackingId: string, ev: NewEventInput) => void;
+  onUpdateEvent: (trackingId: string, id: string, patch: NewEventInput) => void;
   onDeleteEvent: (trackingId: string, id: string) => void;
   onMoveEvent: (trackingId: string, id: string, dir: "up" | "down") => void;
 }) {
@@ -504,40 +475,46 @@ function ViewShipmentModal({
 function TabContent({
   tab,
   shipments,
+  loading,
   onStatusChange,
   onNewShipment,
   onView,
 }: {
   tab: AdminTab;
   shipments: Shipment[];
+  loading: boolean;
   onStatusChange: (trackingId: string, status: ShipmentStatus) => void;
   onNewShipment: () => void;
   onView: (trackingId: string) => void;
 }) {
+  const count = (status: ShipmentStatus) => shipments.filter((s) => s.status === status).length;
+  const stats = [
+    { label: "Total shipments", value: shipments.length },
+    { label: "In transit", value: count("In transit") },
+    { label: "Out for delivery", value: count("Out for delivery") },
+    { label: "Delivered", value: count("Delivered") },
+  ];
+
   if (tab === "overview") {
     return (
       <>
         <div className="eyebrow">Dashboard</div>
         <h1 style={{ margin: "5px 0" }}>Overview</h1>
-        <p style={{ color: "var(--muted)" }}>A snapshot of activity in this demo portal.</p>
+        <p style={{ color: "var(--muted)" }}>A snapshot of live activity in this portal.</p>
         <div className="stats">
-          {sampleStats.map((stat) => (
+          {stats.map((stat) => (
             <div className="stat" key={stat.label}>
               <small>{stat.label}</small>
-              <strong>{stat.value}</strong>
-              {stat.noteIsStatus ? (
-                <span className="status">{stat.note}</span>
-              ) : (
-                <span style={{ color: "var(--muted)", fontSize: 12 }}>{stat.note}</span>
-              )}
+              <strong>{loading ? "—" : stat.value}</strong>
             </div>
           ))}
         </div>
         <h2 style={{ fontSize: 20, margin: "25px 0 12px" }}>Recent shipments</h2>
-        <ShipmentTable shipments={shipments.slice(0, 5)} onView={onView} />
-        <p style={{ fontSize: 12, color: "var(--muted)", marginTop: 15 }}>
-          Headline figures are illustrative sample data.
-        </p>
+        {loading ? (
+          <p style={{ color: "var(--muted)" }}>Loading…</p>
+        ) : (
+          <ShipmentTable shipments={shipments.slice(0, 5)} onView={onView} />
+        )}
       </>
     );
   }
@@ -557,11 +534,11 @@ function TabContent({
           + New shipment
         </button>
       </div>
-      <ShipmentTable
-        shipments={shipments}
-        onStatusChange={onStatusChange}
-        onView={onView}
-      />
+      {loading ? (
+        <p style={{ color: "var(--muted)" }}>Loading shipments…</p>
+      ) : (
+        <ShipmentTable shipments={shipments} onStatusChange={onStatusChange} onView={onView} />
+      )}
     </>
   );
 }
@@ -571,92 +548,92 @@ export default function AdminDashboard() {
   const [authed, setAuthed] = useState<boolean | null>(null);
   const [tab, setTab] = useState<AdminTab>("overview");
   const [menuOpen, setMenuOpen] = useState(false);
-  const [shipments, setShipments] = useState<Shipment[]>(sampleShipments);
-  const [hydrated, setHydrated] = useState(false);
+  const [shipments, setShipments] = useState<Shipment[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [viewId, setViewId] = useState<string | null>(null);
   const viewing = shipments.find((s) => s.trackingId === viewId) ?? null;
 
-  // Load any saved shipments (shared with the public tracking page), then persist changes.
+  const replace = (updated: Shipment) =>
+    setShipments((prev) => prev.map((s) => (s.trackingId === updated.trackingId ? updated : s)));
+
+  // Load live shipments once authenticated.
   useEffect(() => {
-    setShipments(loadShipments());
-    setHydrated(true);
-  }, []);
-  useEffect(() => {
-    if (hydrated) saveShipments(shipments);
-  }, [shipments, hydrated]);
+    if (!authed) return;
+    (async () => {
+      setLoading(true);
+      try {
+        setShipments(await apiListShipments());
+        setError(null);
+      } catch (e) {
+        setError((e as Error).message || "Failed to load shipments.");
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [authed]);
 
-  const addShipment = (data: Omit<Shipment, "trackingId" | "lastUpdate" | "events">) => {
-    const trackingId = genTrackingId();
-    const firstEvent: TrackingEvent = {
-      id: makeEventId(),
-      stage: "received",
-      title: "Shipment booked",
-      location: data.destination,
-      timestamp: fmtDateTime(),
-      at: toInputValue(),
-    };
-    setShipments((prev) => [
-      { ...data, trackingId, lastUpdate: nowLabel(), events: [firstEvent] },
-      ...prev,
-    ]);
-    setShowCreate(false);
+  const addShipment = async (data: {
+    recipient: string;
+    destination: string;
+    service: string;
+    status: ShipmentStatus;
+  }) => {
+    try {
+      const created = await apiCreateShipment(data);
+      setShipments((prev) => [created, ...prev]);
+      setShowCreate(false);
+    } catch (e) {
+      setError((e as Error).message || "Failed to create shipment.");
+    }
   };
 
-  const updateStatus = (trackingId: string, status: ShipmentStatus) => {
-    setShipments((prev) =>
-      prev.map((s) =>
-        s.trackingId === trackingId ? { ...s, status, lastUpdate: nowLabel() } : s,
-      ),
-    );
+  const updateStatus = async (trackingId: string, status: ShipmentStatus) => {
+    try {
+      replace(await apiUpdateStatus(trackingId, status));
+    } catch (e) {
+      setError((e as Error).message || "Failed to update status.");
+    }
   };
 
-  const addEvent = (trackingId: string, ev: Omit<TrackingEvent, "id">) => {
-    setShipments((prev) =>
-      prev.map((s) =>
-        s.trackingId === trackingId
-          ? { ...s, events: [...s.events, { ...ev, id: makeEventId() }], lastUpdate: nowLabel() }
-          : s,
-      ),
-    );
+  const addEvent = async (trackingId: string, ev: NewEventInput) => {
+    try {
+      replace(await apiAddEvent(trackingId, ev));
+    } catch (e) {
+      setError((e as Error).message || "Failed to add step.");
+    }
   };
 
-  const updateEvent = (trackingId: string, id: string, patch: Partial<TrackingEvent>) => {
-    setShipments((prev) =>
-      prev.map((s) =>
-        s.trackingId === trackingId
-          ? {
-              ...s,
-              events: s.events.map((e) => (e.id === id ? { ...e, ...patch } : e)),
-              lastUpdate: nowLabel(),
-            }
-          : s,
-      ),
-    );
+  const updateEvent = async (trackingId: string, id: string, patch: NewEventInput) => {
+    try {
+      replace(await apiUpdateEvent(trackingId, id, patch));
+    } catch (e) {
+      setError((e as Error).message || "Failed to update step.");
+    }
   };
 
-  const deleteEvent = (trackingId: string, id: string) => {
-    setShipments((prev) =>
-      prev.map((s) =>
-        s.trackingId === trackingId
-          ? { ...s, events: s.events.filter((e) => e.id !== id), lastUpdate: nowLabel() }
-          : s,
-      ),
-    );
+  const deleteEvent = async (trackingId: string, id: string) => {
+    try {
+      replace(await apiDeleteEvent(trackingId, id));
+    } catch (e) {
+      setError((e as Error).message || "Failed to delete step.");
+    }
   };
 
-  const moveEvent = (trackingId: string, id: string, dir: "up" | "down") => {
-    setShipments((prev) =>
-      prev.map((s) => {
-        if (s.trackingId !== trackingId) return s;
-        const i = s.events.findIndex((e) => e.id === id);
-        const j = dir === "up" ? i - 1 : i + 1;
-        if (i < 0 || j < 0 || j >= s.events.length) return s;
-        const events = [...s.events];
-        [events[i], events[j]] = [events[j], events[i]];
-        return { ...s, events, lastUpdate: nowLabel() };
-      }),
-    );
+  const moveEvent = async (trackingId: string, id: string, dir: "up" | "down") => {
+    const s = shipments.find((x) => x.trackingId === trackingId);
+    if (!s) return;
+    const i = s.events.findIndex((e) => e.id === id);
+    const j = dir === "up" ? i - 1 : i + 1;
+    if (i < 0 || j < 0 || j >= s.events.length) return;
+    const ids = s.events.map((e) => e.id);
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+    try {
+      replace(await apiReorderEvents(trackingId, ids));
+    } catch (e) {
+      setError((e as Error).message || "Failed to reorder steps.");
+    }
   };
 
   useEffect(() => {
@@ -679,6 +656,7 @@ export default function AdminDashboard() {
     } catch {
       /* ignore */
     }
+    apiLogout();
     router.push("/");
   };
 
@@ -751,9 +729,18 @@ export default function AdminDashboard() {
       </header>
 
       <main className="adminmain">
+        {error && (
+          <div className="admin-error" role="alert">
+            <span>{error}</span>
+            <button onClick={() => setError(null)} aria-label="Dismiss">
+              ×
+            </button>
+          </div>
+        )}
         <TabContent
           tab={tab}
           shipments={shipments}
+          loading={loading}
           onStatusChange={updateStatus}
           onNewShipment={() => setShowCreate(true)}
           onView={setViewId}

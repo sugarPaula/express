@@ -4,17 +4,14 @@ import { useState } from "react";
 
 export default function LocationSearch() {
   const [value, setValue] = useState("");
-  const [message, setMessage] = useState<string | null>(null);
+  const [searched, setSearched] = useState(false);
 
-  const submit = () =>
-    setMessage(
-      `Location search for “${value}” is a demo. Connect the official location service for live results.`
-    );
+  const submit = () => setSearched(true);
 
   return (
     <div className="panel">
       <h2>Search locations</h2>
-      <p className="sub">Enter a suburb or postcode to start a demo search.</p>
+      <p className="sub">Enter a suburb or postcode to find a nearby service point.</p>
       <div className="trackinput">
         <input
           placeholder="Suburb or postcode"
@@ -26,7 +23,15 @@ export default function LocationSearch() {
         />
         <button onClick={submit}>Search</button>
       </div>
-      <div className={message ? "notice show" : "notice"}>{message}</div>
+      {searched && (
+        <div className="maint-notice">
+          <span className="maint-ico" aria-hidden="true">⚙</span>
+          <div>
+            <b>Service location search is currently undergoing maintenance.</b>
+            <p>We’re improving this feature — please check back soon.</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

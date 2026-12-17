@@ -1,15 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import PageHead from "@/components/PageHead";
-import { loadShipments, findShipment } from "@/lib/shipmentsStore";
+import { apiTrack } from "@/lib/apiClient";
 import {
   TRACKING_STAGES,
   statusTone,
   type Shipment,
   type StageKey,
-} from "@/lib/sampleData";
+} from "@/lib/types";
 
 function CheckIcon() {
   return (
@@ -124,33 +124,52 @@ export default function TrackExperience() {
 
   const [query, setQuery] = useState(initialCode);
   const [submitted, setSubmitted] = useState<string>(initialCode.trim());
-  const [list, setList] = useState<Shipment[]>([]);
-  const [hydrated, setHydrated] = useState(false);
+  const [result, setResult] = useState<Shipment | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [searched, setSearched] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<"overview" | "journey">("journey");
   const [detailsOpen, setDetailsOpen] = useState(true);
 
-  useEffect(() => {
-    setList(loadShipments());
-    setHydrated(true);
+  const lookup = useCallback(async (code: string) => {
+    const c = code.trim();
+    if (!c) return;
+    setLoading(true);
+    setError(null);
+    setView("journey");
+    try {
+      const shipment = await apiTrack(c);
+      setResult(shipment);
+    } catch (e) {
+      setResult(null);
+      setError((e as Error).message || "Something went wrong. Please try again.");
+    } finally {
+      setSearched(true);
+      setLoading(false);
+    }
   }, []);
 
-  const result = useMemo(
-    () => (submitted ? findShipment(list, submitted) ?? null : null),
-    [submitted, list],
-  );
+  // Deep link: /track?code=...
+  useEffect(() => {
+    if (submitted) lookup(submitted);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const doSearch = (code: string) => {
     setSubmitted(code.trim());
-    setView("journey");
+    lookup(code);
   };
 
   const reset = () => {
     setSubmitted("");
     setQuery("");
+    setResult(null);
+    setSearched(false);
+    setError(null);
   };
 
   // Result view
-  if (hydrated && result) {
+  if (result) {
     return (
       <main className="wrap section trackwrap">
         <button className="backlink" onClick={reset}>
@@ -241,9 +260,14 @@ export default function TrackExperience() {
                 if (e.key === "Enter") doSearch(query);
               }}
             />
-            <button onClick={() => doSearch(query)}>Track item</button>
+            <button onClick={() => doSearch(query)} disabled={loading}>
+              {loading ? "Tracking…" : "Track item"}
+            </button>
           </div>
-          {hydrated && submitted && !result && (
+          {!loading && searched && error && (
+            <div className="notice show">{error}</div>
+          )}
+          {!loading && searched && !error && !result && (
             <div className="notice show">
               No shipment found for “{submitted}”. Check the number and try again.
             </div>

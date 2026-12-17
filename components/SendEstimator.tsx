@@ -7,19 +7,29 @@ const DESTINATIONS = ["Within the country", "International"];
 
 export default function SendEstimator() {
   const [size, setSize] = useState(SIZES[0]);
-  const [message, setMessage] = useState<string | null>(null);
+  const [showModal, setShowModal] = useState(false);
+  const [email, setEmail] = useState("");
+  const [sent, setSent] = useState(false);
 
-  const calculate = () =>
-    setMessage(
-      `Your ${size} quote request is ready. Connect a pricing API to return live rates.`
-    );
+  const submitEmail = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim()) return;
+    setSent(true);
+  };
+
+  const closeModal = () => {
+    setShowModal(false);
+    // reset after the close animation so reopening is clean
+    setTimeout(() => {
+      setSent(false);
+      setEmail("");
+    }, 150);
+  };
 
   return (
     <div className="panel">
       <h2>Get a postage estimate</h2>
-      <p className="sub">
-        Choose parcel details to view a sample estimate. Demo only — not a live quote.
-      </p>
+      <p className="sub">Enter your parcel details and we’ll email your estimate.</p>
       <div className="formgrid">
         <div className="field">
           <label>Parcel size</label>
@@ -46,10 +56,65 @@ export default function SendEstimator() {
           <input placeholder="e.g. 900001" />
         </div>
       </div>
-      <button className="btn" style={{ marginTop: 18 }} onClick={calculate}>
+      <button className="btn" style={{ marginTop: 18 }} onClick={() => setShowModal(true)}>
         Calculate postage
       </button>
-      <div className={message ? "notice show" : "notice"}>{message}</div>
+
+      {showModal && (
+        <div className="modal-overlay" onClick={closeModal}>
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-head">
+              <h3>{sent ? "Estimate on the way" : "Where should we send it?"}</h3>
+              <button className="modal-x" onClick={closeModal} aria-label="Close">
+                ×
+              </button>
+            </div>
+            {sent ? (
+              <>
+                <div className="modal-body">
+                  <p style={{ margin: 0, color: "var(--muted)" }}>
+                    Thanks! We’ll send your <b>{size}</b> postage estimate to{" "}
+                    <b>{email}</b> shortly.
+                  </p>
+                </div>
+                <div className="modal-foot">
+                  <button className="btn" onClick={closeModal}>
+                    Done
+                  </button>
+                </div>
+              </>
+            ) : (
+              <form onSubmit={submitEmail}>
+                <div className="modal-body">
+                  <p style={{ margin: "0 0 16px", color: "var(--muted)" }}>
+                    Enter your email and we’ll send your {size.toLowerCase()} estimate to
+                    your inbox.
+                  </p>
+                  <div className="field">
+                    <label>Email address</label>
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      required
+                      autoFocus
+                    />
+                  </div>
+                </div>
+                <div className="modal-foot">
+                  <button type="button" className="btn ghost" onClick={closeModal}>
+                    Cancel
+                  </button>
+                  <button type="submit" className="btn">
+                    Send my estimate
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

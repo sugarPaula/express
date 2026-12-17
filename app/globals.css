@@ -116,6 +116,8 @@
 .admin-burger{display:none;flex-direction:column;justify-content:center;gap:5px;width:42px;height:42px;background:#ffffff14;border:0;border-radius:10px;cursor:pointer;margin-left:auto}
 .admin-burger span{display:block;width:18px;height:2px;background:#fff;margin:0 auto;border-radius:2px}
 .admin-tabs-mobile{display:none}
+.admin-error{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fdeaea;border:1px solid #f3c2c2;color:#b91c1c;border-radius:12px;padding:12px 16px;margin-bottom:18px;font-size:14px;font-weight:600}
+.admin-error button{background:none;border:0;color:#b91c1c;font-size:20px;line-height:1;cursor:pointer}
 .adminmain{max-width:1200px;margin:0 auto;padding:34px 24px;min-width:0}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:20px 0}
 .stat{background:white;border:1px solid var(--line);padding:20px;border-radius:8px}
@@ -235,6 +237,10 @@ th{background:#fafafa;color:#59616b}
 .detailrow small{display:block;font-weight:800;font-size:13px;color:var(--ink);margin-bottom:6px}
 .detailrow b{font-weight:500;color:#4b535d}
 .trackhint{font-size:13px;color:var(--muted);margin-top:16px}
+.maint-notice{display:flex;gap:14px;align-items:flex-start;margin-top:20px;background:#fff8e6;border:1px solid #f3e2b3;border-radius:12px;padding:16px 18px}
+.maint-ico{font-size:22px;line-height:1;color:#b45309}
+.maint-notice b{color:#8a5a06}
+.maint-notice p{margin:4px 0 0;color:#9a7324;font-size:14px}
 .linklike{background:none;border:0;color:var(--red);font-family:inherit;font-weight:700;font-size:13px;cursor:pointer;padding:0;text-decoration:underline}
 .loginpage{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;background:white}
 .loginvisual{background:radial-gradient(900px 420px at 12% 8%,rgba(196,241,53,.12),transparent 60%),linear-gradient(160deg,#102338,#0c1a2e);color:#fff;padding:55px;display:flex;flex-direction:column;justify-content:space-between}
