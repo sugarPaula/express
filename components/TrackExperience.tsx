@@ -248,19 +248,6 @@ export default function TrackExperience() {
               No shipment found for “{submitted}”. Check the number and try again.
             </div>
           )}
-          <p className="trackhint">
-            Demo tip: try{" "}
-            <button
-              type="button"
-              className="linklike"
-              onClick={() => {
-                setQuery("SX100045674");
-                doSearch("SX100045674");
-              }}
-            >
-              SX100045674
-            </button>
-          </p>
         </div>
       </main>
     </>

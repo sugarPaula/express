@@ -48,6 +48,14 @@ function fmtDateTime(d = new Date()) {
   return `${WD[d.getDay()]} ${d.getDate()} ${MO[d.getMonth()]}, ${h}.${mm}${ap}`;
 }
 
+// Local "YYYY-MM-DDTHH:mm" value for a <input type="datetime-local">.
+function toInputValue(d = new Date()) {
+  const pad = (n: number) => n.toString().padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(
+    d.getHours(),
+  )}:${pad(d.getMinutes())}`;
+}
+
 const NAV_TABS: { tab: AdminTab; label: string }[] = [
   { tab: "overview", label: "Overview" },
   { tab: "shipments", label: "Shipments" },
@@ -241,7 +249,7 @@ function CreateShipmentModal({
   );
 }
 
-type StepDraft = { stage: StageKey; title: string; location: string; timestamp: string };
+type StepDraft = { stage: StageKey; title: string; location: string; at: string };
 
 function StepEditor({
   initial,
@@ -249,7 +257,7 @@ function StepEditor({
   onCancel,
 }: {
   initial: StepDraft;
-  onSave: (draft: StepDraft) => void;
+  onSave: (ev: Omit<TrackingEvent, "id">) => void;
   onCancel: () => void;
 }) {
   const [draft, setDraft] = useState<StepDraft>(initial);
@@ -261,7 +269,14 @@ function StepEditor({
       onSubmit={(e) => {
         e.preventDefault();
         if (!draft.title.trim()) return;
-        onSave({ ...draft, title: draft.title.trim(), location: draft.location.trim() });
+        const at = draft.at || toInputValue();
+        onSave({
+          stage: draft.stage,
+          title: draft.title.trim(),
+          location: draft.location.trim(),
+          at,
+          timestamp: fmtDateTime(new Date(at)),
+        });
       }}
     >
       <div className="field">
@@ -294,9 +309,9 @@ function StepEditor({
       <div className="field">
         <label>Date / time</label>
         <input
-          value={draft.timestamp}
-          onChange={(e) => set("timestamp", e.target.value)}
-          placeholder="e.g. Thu 24 Dec, 3.16pm"
+          type="datetime-local"
+          value={draft.at}
+          onChange={(e) => set("at", e.target.value)}
         />
       </div>
       <div className="step-form-actions">
@@ -400,9 +415,9 @@ function ViewShipmentModal({
 
           {adding && (
             <StepEditor
-              initial={{ stage: "in_transit", title: "", location: "", timestamp: fmtDateTime() }}
-              onSave={(draft) => {
-                onAddEvent(shipment.trackingId, draft);
+              initial={{ stage: "in_transit", title: "", location: "", at: toInputValue() }}
+              onSave={(ev) => {
+                onAddEvent(shipment.trackingId, ev);
                 setAdding(false);
               }}
               onCancel={() => setAdding(false)}
@@ -423,10 +438,10 @@ function ViewShipmentModal({
                         stage: e.stage,
                         title: e.title,
                         location: e.location,
-                        timestamp: e.timestamp,
+                        at: e.at ?? toInputValue(),
                       }}
-                      onSave={(draft) => {
-                        onUpdateEvent(shipment.trackingId, e.id, draft);
+                      onSave={(ev) => {
+                        onUpdateEvent(shipment.trackingId, e.id, ev);
                         setEditId(null);
                       }}
                       onCancel={() => setEditId(null)}
@@ -579,6 +594,7 @@ export default function AdminDashboard() {
       title: "Shipment booked",
       location: data.destination,
       timestamp: fmtDateTime(),
+      at: toInputValue(),
     };
     setShipments((prev) => [
       { ...data, trackingId, lastUpdate: nowLabel(), events: [firstEvent] },

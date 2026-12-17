@@ -40,7 +40,8 @@ export type TrackingEvent = {
   stage: StageKey;
   title: string;
   location: string;
-  timestamp: string;
+  timestamp: string; // display string, e.g. "Tue 16 Dec, 7.05am"
+  at?: string; // machine datetime for the picker, e.g. "2026-12-16T07:05"
 };
 
 export type Shipment = {
@@ -62,9 +63,9 @@ export const sampleShipments: Shipment[] = [
     lastUpdate: "15 Dec 2026",
     status: "In transit",
     events: [
-      { id: "s672-1", stage: "received", title: "Received by our network", location: "IKEJA, LAGOS (NG)", timestamp: "Mon 15 Dec, 9.12am" },
-      { id: "s672-2", stage: "in_transit", title: "Item processed at sorting facility", location: "LAGOS SORT CENTRE (NG)", timestamp: "Mon 15 Dec, 2.40pm" },
-      { id: "s672-3", stage: "in_transit", title: "In transit to delivery hub", location: "LAGOS (NG)", timestamp: "Tue 16 Dec, 7.05am" },
+      { id: "s672-1", stage: "received", title: "Received by our network", location: "IKEJA, LAGOS (NG)", timestamp: "Mon 15 Dec, 9.12am", at: "2026-12-15T09:12" },
+      { id: "s672-2", stage: "in_transit", title: "Item processed at sorting facility", location: "LAGOS SORT CENTRE (NG)", timestamp: "Mon 15 Dec, 2.40pm", at: "2026-12-15T14:40" },
+      { id: "s672-3", stage: "in_transit", title: "In transit to delivery hub", location: "LAGOS (NG)", timestamp: "Tue 16 Dec, 7.05am", at: "2026-12-16T07:05" },
     ],
   },
   {
@@ -75,7 +76,7 @@ export const sampleShipments: Shipment[] = [
     lastUpdate: "14 Dec 2026",
     status: "Awaiting pickup",
     events: [
-      { id: "s673-1", stage: "received", title: "Shipment booked", location: "ABUJA (NG)", timestamp: "Sun 14 Dec, 4.30pm" },
+      { id: "s673-1", stage: "received", title: "Shipment booked", location: "ABUJA (NG)", timestamp: "Sun 14 Dec, 4.30pm", at: "2026-12-14T16:30" },
     ],
   },
   {
@@ -86,12 +87,12 @@ export const sampleShipments: Shipment[] = [
     lastUpdate: "11 Dec 2026",
     status: "Delivered",
     events: [
-      { id: "s674-1", stage: "received", title: "Received by our network", location: "IKEJA, LAGOS (NG)", timestamp: "Wed 9 Dec, 10.20am" },
-      { id: "s674-2", stage: "in_transit", title: "Item processed at sorting facility", location: "LAGOS SORT CENTRE (NG)", timestamp: "Wed 9 Dec, 6.10pm" },
-      { id: "s674-3", stage: "in_transit", title: "Departed facility", location: "LAGOS (NG)", timestamp: "Thu 10 Dec, 5.02am" },
-      { id: "s674-4", stage: "in_transit", title: "Arrived at delivery facility", location: "ABUJA (NG)", timestamp: "Fri 11 Dec, 8.15am" },
-      { id: "s674-5", stage: "in_transit", title: "Out for delivery", location: "ABUJA (NG)", timestamp: "Fri 11 Dec, 9.40am" },
-      { id: "s674-6", stage: "delivered", title: "Delivered", location: "ABUJA (NG)", timestamp: "Fri 11 Dec, 1.47pm" },
+      { id: "s674-1", stage: "received", title: "Received by our network", location: "IKEJA, LAGOS (NG)", timestamp: "Wed 9 Dec, 10.20am", at: "2026-12-09T10:20" },
+      { id: "s674-2", stage: "in_transit", title: "Item processed at sorting facility", location: "LAGOS SORT CENTRE (NG)", timestamp: "Wed 9 Dec, 6.10pm", at: "2026-12-09T18:10" },
+      { id: "s674-3", stage: "in_transit", title: "Departed facility", location: "LAGOS (NG)", timestamp: "Thu 10 Dec, 5.02am", at: "2026-12-10T05:02" },
+      { id: "s674-4", stage: "in_transit", title: "Arrived at delivery facility", location: "ABUJA (NG)", timestamp: "Fri 11 Dec, 8.15am", at: "2026-12-11T08:15" },
+      { id: "s674-5", stage: "in_transit", title: "Out for delivery", location: "ABUJA (NG)", timestamp: "Fri 11 Dec, 9.40am", at: "2026-12-11T09:40" },
+      { id: "s674-6", stage: "delivered", title: "Delivered", location: "ABUJA (NG)", timestamp: "Fri 11 Dec, 1.47pm", at: "2026-12-11T13:47" },
     ],
   },
 ];

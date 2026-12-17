@@ -10,11 +10,6 @@ export default function Footer() {
           <div>
             <b>SwiftExpress Delivery</b>
             <p>Fast, tracked and insured parcel delivery. {SITE.tagline}</p>
-            <p style={{ marginTop: 12 }}>
-              <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
-              <br />
-              <a href={`tel:${SITE.phone.replace(/[^+\d]/g, "")}`}>{SITE.phone}</a>
-            </p>
           </div>
           <div>
             <b>Services</b>
