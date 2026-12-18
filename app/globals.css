@@ -192,7 +192,24 @@ th{background:#fafafa;color:#59616b}
 .step-ctrls button:hover:not(:disabled){background:#e9edf2}
 .step-ctrls button:disabled{opacity:.4;cursor:not-allowed}
 .step-ctrls button.danger{color:#b91c1c}
-.step-form{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fafbfc;margin-bottom:10px}
+.status-add{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.status-add input{flex:1;min-width:200px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:inherit;font-size:14px}
+.status-add .btn{padding:10px 16px}
+.statusgroup{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;background:#fcfcfd}
+.statusgroup-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.statusgroup-actions{display:flex;gap:6px}
+.statusgroup-actions button{background:#f1f3f6;border:1px solid var(--line);color:#3b4250;font-family:inherit;font-weight:700;font-size:12px;padding:6px 11px;border-radius:7px;cursor:pointer}
+.statusgroup-actions button:hover{background:#e9edf2}
+.statusgroup-actions button.danger{color:#b91c1c}
+.status-rename{display:flex;gap:6px;align-items:center;flex:1}
+.status-rename input{flex:1;border:1px solid var(--line);border-radius:9px;padding:8px 11px;font-family:inherit;font-size:14px}
+.status-confirm{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fdeaea;border:1px solid #f3c2c2;border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.status-confirm span{font-size:13px;font-weight:600;color:#b91c1c}
+.rowbtn.danger{color:#b91c1c;border-color:#f0cccc}
+.step-empty{color:var(--muted);font-size:13px;padding:2px 0 8px}
+.addstep-link{background:none;border:1px dashed var(--line);color:var(--navy2);font-family:inherit;font-weight:700;font-size:13px;padding:9px 14px;border-radius:9px;cursor:pointer;width:100%;transition:background-color .15s,border-color .15s}
+.addstep-link:hover{background:#f4f6f9;border-color:#c3ccd6}
+.step-form{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fafbfc;margin:10px 0}
 .step-form .field{margin-bottom:12px}
 .step-form-actions{display:flex;justify-content:flex-end;gap:8px}
 .step-form-actions .btn{padding:9px 16px}

@@ -40,11 +40,13 @@ function ensureSchema(): Promise<void> {
           service TEXT NOT NULL DEFAULT 'Standard',
           weight TEXT NOT NULL DEFAULT '',
           status TEXT NOT NULL DEFAULT 'Awaiting pickup',
+          statuses TEXT NOT NULL DEFAULT '[]',
           created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
           updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
         )`;
       // Keep existing databases in step with the current schema.
       await sql`ALTER TABLE shipments ADD COLUMN IF NOT EXISTS weight TEXT NOT NULL DEFAULT ''`;
+      await sql`ALTER TABLE shipments ADD COLUMN IF NOT EXISTS statuses TEXT NOT NULL DEFAULT '[]'`;
       await sql`
         CREATE TABLE IF NOT EXISTS tracking_events (
           id TEXT PRIMARY KEY,
@@ -89,8 +91,26 @@ type ShipmentRow = {
   service: string;
   weight: string;
   status: string;
+  statuses: string;
   updated_at: string;
 };
+
+function parseStatuses(raw: string): string[] {
+  try {
+    const v = JSON.parse(raw || "[]");
+    return Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+// Ensure any group a step references is represented, even for legacy rows
+// whose statuses array was never populated.
+function statusesWithFallback(statuses: string[], events: EventRow[]): string[] {
+  const out = [...statuses];
+  for (const e of events) if (e.stage && !out.includes(e.stage)) out.push(e.stage);
+  return out;
+}
 type EventRow = {
   id: string;
   stage: string;
@@ -115,6 +135,7 @@ async function mapShipment(row: ShipmentRow): Promise<Shipment> {
     service: row.service,
     weight: row.weight ?? "",
     status: row.status as ShipmentStatus,
+    statuses: statusesWithFallback(parseStatuses(row.statuses), events),
     lastUpdate: fmtLastUpdate(new Date(row.updated_at)),
     events: events.map((e) => ({
       id: e.id,
@@ -130,7 +151,7 @@ async function mapShipment(row: ShipmentRow): Promise<Shipment> {
 async function shipmentRowByTracking(trackingId: string): Promise<ShipmentRow | null> {
   const sql = db();
   const rows = (await sql`
-    SELECT id, tracking_id, recipient, destination, service, weight, status, updated_at
+    SELECT id, tracking_id, recipient, destination, service, weight, status, statuses, updated_at
     FROM shipments WHERE lower(tracking_id) = lower(${trackingId}) LIMIT 1
   `) as ShipmentRow[];
   return rows[0] ?? null;
@@ -147,7 +168,7 @@ export async function listShipments(): Promise<Shipment[]> {
   await ensureSchema();
   const sql = db();
   const rows = (await sql`
-    SELECT id, tracking_id, recipient, destination, service, weight, status, updated_at
+    SELECT id, tracking_id, recipient, destination, service, weight, status, statuses, updated_at
     FROM shipments ORDER BY created_at DESC
   `) as ShipmentRow[];
   return Promise.all(rows.map(mapShipment));
@@ -173,9 +194,10 @@ export async function createShipment(
     if (!exists) break;
     trackingId = genTrackingId();
   }
+  const initialStatuses = JSON.stringify([firstEvent.stage]);
   await sql`
-    INSERT INTO shipments (id, tracking_id, recipient, destination, service, weight, status)
-    VALUES (${id}, ${trackingId}, ${input.recipient}, ${input.destination}, ${input.service}, ${input.weight}, ${input.status})
+    INSERT INTO shipments (id, tracking_id, recipient, destination, service, weight, status, statuses)
+    VALUES (${id}, ${trackingId}, ${input.recipient}, ${input.destination}, ${input.service}, ${input.weight}, ${input.status}, ${initialStatuses})
   `;
   await sql`
     INSERT INTO tracking_events (id, shipment_id, stage, title, location, at, timestamp, position)
@@ -183,6 +205,58 @@ export async function createShipment(
   `;
   const row = await shipmentRowByTracking(trackingId);
   return mapShipment(row!);
+}
+
+async function setStatuses(shipmentId: string, statuses: string[]) {
+  const sql = db();
+  await sql`UPDATE shipments SET statuses = ${JSON.stringify(statuses)}, updated_at = now() WHERE id = ${shipmentId}`;
+}
+
+export async function addStatusGroup(
+  trackingId: string,
+  name: string,
+): Promise<Shipment | null> {
+  await ensureSchema();
+  const row = await shipmentRowByTracking(trackingId);
+  if (!row) return null;
+  const list = parseStatuses(row.statuses);
+  if (!list.some((s) => s.toLowerCase() === name.toLowerCase())) {
+    list.push(name);
+    await setStatuses(row.id, list);
+  }
+  const fresh = await shipmentRowByTracking(trackingId);
+  return mapShipment(fresh!);
+}
+
+export async function renameStatusGroup(
+  trackingId: string,
+  oldName: string,
+  newName: string,
+): Promise<Shipment | null> {
+  await ensureSchema();
+  const sql = db();
+  const row = await shipmentRowByTracking(trackingId);
+  if (!row) return null;
+  const list = parseStatuses(row.statuses).map((s) => (s === oldName ? newName : s));
+  await setStatuses(row.id, list);
+  await sql`UPDATE tracking_events SET stage = ${newName} WHERE shipment_id = ${row.id} AND stage = ${oldName}`;
+  const fresh = await shipmentRowByTracking(trackingId);
+  return mapShipment(fresh!);
+}
+
+export async function deleteStatusGroup(
+  trackingId: string,
+  name: string,
+): Promise<Shipment | null> {
+  await ensureSchema();
+  const sql = db();
+  const row = await shipmentRowByTracking(trackingId);
+  if (!row) return null;
+  const list = parseStatuses(row.statuses).filter((s) => s !== name);
+  await setStatuses(row.id, list);
+  await sql`DELETE FROM tracking_events WHERE shipment_id = ${row.id} AND stage = ${name}`;
+  const fresh = await shipmentRowByTracking(trackingId);
+  return mapShipment(fresh!);
 }
 
 export async function updateStatus(
@@ -214,6 +288,12 @@ export async function addEvent(
     INSERT INTO tracking_events (id, shipment_id, stage, title, location, at, timestamp, position)
     VALUES (${randomUUID()}, ${row.id}, ${ev.stage}, ${ev.title}, ${ev.location}, ${ev.at}, ${ev.timestamp}, ${position})
   `;
+  // Register the status group if this step introduces a new one.
+  const list = parseStatuses(row.statuses);
+  if (ev.stage && !list.includes(ev.stage)) {
+    list.push(ev.stage);
+    await setStatuses(row.id, list);
+  }
   await touch(row.id);
   const fresh = await shipmentRowByTracking(trackingId);
   return mapShipment(fresh!);

@@ -54,6 +54,7 @@ export type Shipment = {
   weight: string;
   lastUpdate: string;
   status: ShipmentStatus;
+  statuses: string[]; // ordered status groups (may be empty / have no steps yet)
   events: TrackingEvent[];
 };
 

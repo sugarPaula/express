@@ -31,39 +31,49 @@ function Chevron({ open }: { open: boolean }) {
   );
 }
 
+function journeyGroups(shipment: Shipment) {
+  // Use the shipment's ordered status groups, plus any stray group a step may
+  // reference that isn't registered (shouldn't normally happen).
+  const extra = orderedStages(shipment.events).filter((g) => !shipment.statuses.includes(g));
+  return [...shipment.statuses, ...extra];
+}
+
 function Journey({ shipment }: { shipment: Shipment }) {
-  const groups = orderedStages(shipment.events);
+  const groups = journeyGroups(shipment);
   const isDelivered = shipment.status === "Delivered";
+  const done = groups.map((g) => shipment.events.some((e) => e.stage === g));
 
   return (
     <ol className="journey">
       {groups.map((group, i) => {
         const evs = shipment.events.filter((e) => e.stage === group);
         const last = i === groups.length - 1;
-        // The final group is the "delivered" node when the shipment is delivered,
-        // or when the group itself is literally named Delivered.
         const delivered =
-          group.toLowerCase() === "delivered" || (last && isDelivered);
-        const lineOn = i < groups.length - 1; // all recorded groups are complete
+          done[i] && (group.toLowerCase() === "delivered" || (last && isDelivered));
+        const lineOn = done[i + 1]; // segment leading into the next completed group
         return (
           <li
             key={group}
-            className={`jstage done${delivered ? " delivered" : ""}${
+            className={`jstage${done[i] ? " done" : ""}${delivered ? " delivered" : ""}${
               lineOn ? " line-on" : ""
             }`}
           >
             <span className="jnode">{delivered && <CheckIcon />}</span>
             <div className="jbody">
               <h3 className="jstage-title">{group}</h3>
-              {evs.map((e) => (
-                <div className="jevent" key={e.id}>
-                  <div className="jevent-title">{e.title}</div>
-                  <div className="jevent-meta">
-                    {e.location ? `${e.location} • ` : ""}
-                    {e.timestamp}
+              {evs.length === 0 ? (
+                <p className="jpending">Pending</p>
+              ) : (
+                evs.map((e) => (
+                  <div className="jevent" key={e.id}>
+                    <div className="jevent-title">{e.title}</div>
+                    <div className="jevent-meta">
+                      {e.location ? `${e.location} • ` : ""}
+                      {e.timestamp}
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))
+              )}
             </div>
           </li>
         );
@@ -73,7 +83,7 @@ function Journey({ shipment }: { shipment: Shipment }) {
 }
 
 function Overview({ shipment }: { shipment: Shipment }) {
-  const groups = orderedStages(shipment.events);
+  const groups = journeyGroups(shipment);
   const latest = shipment.events[shipment.events.length - 1];
 
   return (
@@ -98,7 +108,7 @@ function Overview({ shipment }: { shipment: Shipment }) {
       {groups.length > 0 && (
         <ol className="ministeps">
           {groups.map((g) => (
-            <li key={g} className="done">
+            <li key={g} className={shipment.events.some((e) => e.stage === g) ? "done" : ""}>
               <span className="mdot" />
               {g}
             </li>

@@ -7,8 +7,6 @@ import { adminTabCopy, type AdminTab } from "@/lib/sampleData";
 import {
   statusTone,
   stageTone,
-  orderedStages,
-  DEFAULT_STAGES,
   SHIPMENT_STATUSES,
   type Shipment,
   type ShipmentStatus,
@@ -24,6 +22,9 @@ import {
   apiDeleteEvent,
   apiReorderEvents,
   apiDeleteShipment,
+  apiAddStatus,
+  apiRenameStatus,
+  apiDeleteStatus,
   apiLogout,
 } from "@/lib/apiClient";
 import { ADMIN_SESSION_KEY } from "./LoginForm";
@@ -136,7 +137,9 @@ function CreateShipmentModal({
   onCreate,
 }: {
   onClose: () => void;
-  onCreate: (data: Omit<Shipment, "trackingId" | "lastUpdate" | "events">) => void;
+  onCreate: (
+    data: Omit<Shipment, "trackingId" | "lastUpdate" | "events" | "statuses">,
+  ) => void;
 }) {
   const [recipient, setRecipient] = useState("");
   const [destination, setDestination] = useState("");
@@ -246,7 +249,8 @@ function StepEditor({
 }) {
   const [draft, setDraft] = useState<StepDraft>(initial);
   const set = (k: keyof StepDraft, v: string) => setDraft((d) => ({ ...d, [k]: v }));
-  const options = Array.from(new Set([...groups, ...DEFAULT_STAGES]));
+  // Offer every status group on the shipment (plus the current one, in case it was renamed).
+  const options = Array.from(new Set([draft.stage, ...groups].filter(Boolean)));
 
   return (
     <form
@@ -265,19 +269,14 @@ function StepEditor({
       }}
     >
       <div className="field">
-        <label>Status group *</label>
-        <input
-          list="stage-options"
-          value={draft.stage}
-          onChange={(e) => set("stage", e.target.value)}
-          placeholder="Pick one or type a new status"
-          required
-        />
-        <datalist id="stage-options">
+        <label>Status</label>
+        <select value={draft.stage} onChange={(e) => set("stage", e.target.value)}>
           {options.map((s) => (
-            <option key={s} value={s} />
+            <option key={s} value={s}>
+              {s}
+            </option>
           ))}
-        </datalist>
+        </select>
       </div>
       <div className="field">
         <label>Step title *</label>
@@ -323,7 +322,10 @@ function ViewShipmentModal({
   onAddEvent,
   onUpdateEvent,
   onDeleteEvent,
-  onMoveEvent,
+  onReorder,
+  onAddStatus,
+  onRenameStatus,
+  onDeleteStatus,
   onDeleteShipment,
 }: {
   shipment: Shipment;
@@ -332,18 +334,34 @@ function ViewShipmentModal({
   onAddEvent: (trackingId: string, ev: NewEventInput) => void;
   onUpdateEvent: (trackingId: string, id: string, patch: NewEventInput) => void;
   onDeleteEvent: (trackingId: string, id: string) => void;
-  onMoveEvent: (trackingId: string, id: string, dir: "up" | "down") => void;
+  onReorder: (trackingId: string, orderedIds: string[]) => void;
+  onAddStatus: (trackingId: string, name: string) => void;
+  onRenameStatus: (trackingId: string, name: string, newName: string) => void;
+  onDeleteStatus: (trackingId: string, name: string) => void;
   onDeleteShipment: (trackingId: string) => void;
 }) {
-  const [adding, setAdding] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
+  const [addStepTo, setAddStepTo] = useState<string | null>(null);
+  const [addingStatus, setAddingStatus] = useState(false);
+  const [newStatus, setNewStatus] = useState("");
+  const [renaming, setRenaming] = useState<string | null>(null);
+  const [renameValue, setRenameValue] = useState("");
+  const [confirmStatus, setConfirmStatus] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const events = shipment.events;
-  const groups = orderedStages(events);
+  const statuses = shipment.statuses;
 
-  const startAdd = () => {
-    setEditId(null);
-    setAdding(true);
+  // Move a step up/down within its own status group (reorders the global list).
+  const moveInGroup = (status: string, id: string, dir: "up" | "down") => {
+    const groupSteps = events.filter((e) => e.stage === status);
+    const gi = groupSteps.findIndex((e) => e.id === id);
+    const tj = dir === "up" ? gi - 1 : gi + 1;
+    if (gi < 0 || tj < 0 || tj >= groupSteps.length) return;
+    const ids = events.map((e) => e.id);
+    const ia = ids.indexOf(id);
+    const ib = ids.indexOf(groupSteps[tj].id);
+    [ids[ia], ids[ib]] = [ids[ib], ids[ia]];
+    onReorder(shipment.trackingId, ids);
   };
 
   return (
@@ -402,100 +420,229 @@ function ViewShipmentModal({
 
           <div className="steps-head">
             <div className="detail-sub" style={{ margin: 0 }}>
-              Tracking steps
+              Statuses &amp; steps
             </div>
-            {!adding && editId === null && (
-              <button className="rowbtn" onClick={startAdd}>
-                + Add step
+            {!addingStatus && (
+              <button className="rowbtn" onClick={() => setAddingStatus(true)}>
+                + Add status
               </button>
             )}
           </div>
 
-          {adding && (
-            <StepEditor
-              groups={groups}
-              initial={{
-                stage: groups[groups.length - 1] ?? "It's on its way",
-                title: "",
-                location: "",
-                at: toInputValue(),
+          {addingStatus && (
+            <form
+              className="status-add"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const n = newStatus.trim();
+                if (!n) return;
+                onAddStatus(shipment.trackingId, n);
+                setNewStatus("");
+                setAddingStatus(false);
               }}
-              onSave={(ev) => {
-                onAddEvent(shipment.trackingId, ev);
-                setAdding(false);
-              }}
-              onCancel={() => setAdding(false)}
-            />
+            >
+              <input
+                value={newStatus}
+                onChange={(e) => setNewStatus(e.target.value)}
+                placeholder="New status name (e.g. Customs clearance)"
+                autoFocus
+              />
+              <button type="submit" className="btn">
+                Create
+              </button>
+              <button
+                type="button"
+                className="btn ghost"
+                onClick={() => {
+                  setAddingStatus(false);
+                  setNewStatus("");
+                }}
+              >
+                Cancel
+              </button>
+            </form>
           )}
 
-          {events.length === 0 && !adding ? (
+          {statuses.length === 0 && !addingStatus ? (
             <p style={{ color: "var(--muted)", fontSize: 13 }}>
-              No tracking steps yet. Add the first step customers will see.
+              Create a status first, then add the steps that belong under it.
             </p>
           ) : (
-            <ul className="steplist">
-              {events.map((e, i) =>
-                editId === e.id ? (
-                  <li key={e.id}>
-                    <StepEditor
-                      groups={groups}
-                      initial={{
-                        stage: e.stage,
-                        title: e.title,
-                        location: e.location,
-                        at: e.at ?? toInputValue(),
-                      }}
-                      onSave={(ev) => {
-                        onUpdateEvent(shipment.trackingId, e.id, ev);
-                        setEditId(null);
-                      }}
-                      onCancel={() => setEditId(null)}
-                    />
-                  </li>
-                ) : (
-                  <li key={e.id} className="step">
-                    <div className="step-main">
-                      <span className={`stagetag stone-${stageTone(e.stage, groups)}`}>
-                        {e.stage}
-                      </span>
-                      <div>
-                        <div className="step-title">{e.title}</div>
-                        <div className="step-meta">
-                          {e.location ? `${e.location} • ` : ""}
-                          {e.timestamp}
+            statuses.map((status) => {
+              const groupSteps = events.filter((e) => e.stage === status);
+              return (
+                <div className="statusgroup" key={status}>
+                  <div className="statusgroup-head">
+                    {renaming === status ? (
+                      <form
+                        className="status-rename"
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const n = renameValue.trim();
+                          if (n && n !== status) onRenameStatus(shipment.trackingId, status, n);
+                          setRenaming(null);
+                        }}
+                      >
+                        <input
+                          value={renameValue}
+                          onChange={(e) => setRenameValue(e.target.value)}
+                          autoFocus
+                        />
+                        <button type="submit" className="rowbtn">
+                          Save
+                        </button>
+                        <button
+                          type="button"
+                          className="rowbtn"
+                          onClick={() => setRenaming(null)}
+                        >
+                          Cancel
+                        </button>
+                      </form>
+                    ) : (
+                      <>
+                        <span className={`stagetag stone-${stageTone(status, statuses)}`}>
+                          {status}
+                        </span>
+                        <div className="statusgroup-actions">
+                          <button
+                            onClick={() => {
+                              setRenaming(status);
+                              setRenameValue(status);
+                            }}
+                          >
+                            Rename
+                          </button>
+                          <button className="danger" onClick={() => setConfirmStatus(status)}>
+                            Delete
+                          </button>
                         </div>
+                      </>
+                    )}
+                  </div>
+
+                  {confirmStatus === status && (
+                    <div className="status-confirm">
+                      <span>
+                        Delete “{status}”
+                        {groupSteps.length > 0
+                          ? ` and its ${groupSteps.length} step${
+                              groupSteps.length === 1 ? "" : "s"
+                            }`
+                          : ""}
+                        ?
+                      </span>
+                      <div className="confirm-del-actions">
+                        <button className="rowbtn" onClick={() => setConfirmStatus(null)}>
+                          Cancel
+                        </button>
+                        <button
+                          className="rowbtn danger"
+                          onClick={() => {
+                            onDeleteStatus(shipment.trackingId, status);
+                            setConfirmStatus(null);
+                          }}
+                        >
+                          Delete
+                        </button>
                       </div>
                     </div>
-                    <div className="step-ctrls">
-                      <button
-                        title="Move up"
-                        onClick={() => onMoveEvent(shipment.trackingId, e.id, "up")}
-                        disabled={i === 0}
-                      >
-                        ↑
-                      </button>
-                      <button
-                        title="Move down"
-                        onClick={() => onMoveEvent(shipment.trackingId, e.id, "down")}
-                        disabled={i === events.length - 1}
-                      >
-                        ↓
-                      </button>
-                      <button title="Edit" onClick={() => { setAdding(false); setEditId(e.id); }}>
-                        Edit
-                      </button>
-                      <button
-                        title="Delete"
-                        className="danger"
-                        onClick={() => onDeleteEvent(shipment.trackingId, e.id)}
-                      >
-                        ✕
-                      </button>
-                    </div>
-                  </li>
-                ),
-              )}
-            </ul>
+                  )}
+
+                  <ul className="steplist">
+                    {groupSteps.length === 0 && addStepTo !== status && (
+                      <li className="step-empty">No steps yet.</li>
+                    )}
+                    {groupSteps.map((e, idx) =>
+                      editId === e.id ? (
+                        <li key={e.id}>
+                          <StepEditor
+                            groups={statuses}
+                            initial={{
+                              stage: e.stage,
+                              title: e.title,
+                              location: e.location,
+                              at: e.at ?? toInputValue(),
+                            }}
+                            onSave={(ev) => {
+                              onUpdateEvent(shipment.trackingId, e.id, ev);
+                              setEditId(null);
+                            }}
+                            onCancel={() => setEditId(null)}
+                          />
+                        </li>
+                      ) : (
+                        <li key={e.id} className="step">
+                          <div className="step-main">
+                            <div>
+                              <div className="step-title">{e.title}</div>
+                              <div className="step-meta">
+                                {e.location ? `${e.location} • ` : ""}
+                                {e.timestamp}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="step-ctrls">
+                            <button
+                              title="Move up"
+                              onClick={() => moveInGroup(status, e.id, "up")}
+                              disabled={idx === 0}
+                            >
+                              ↑
+                            </button>
+                            <button
+                              title="Move down"
+                              onClick={() => moveInGroup(status, e.id, "down")}
+                              disabled={idx === groupSteps.length - 1}
+                            >
+                              ↓
+                            </button>
+                            <button
+                              title="Edit"
+                              onClick={() => {
+                                setAddStepTo(null);
+                                setEditId(e.id);
+                              }}
+                            >
+                              Edit
+                            </button>
+                            <button
+                              title="Delete"
+                              className="danger"
+                              onClick={() => onDeleteEvent(shipment.trackingId, e.id)}
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        </li>
+                      ),
+                    )}
+                  </ul>
+
+                  {addStepTo === status ? (
+                    <StepEditor
+                      groups={statuses}
+                      initial={{ stage: status, title: "", location: "", at: toInputValue() }}
+                      onSave={(ev) => {
+                        onAddEvent(shipment.trackingId, ev);
+                        setAddStepTo(null);
+                      }}
+                      onCancel={() => setAddStepTo(null)}
+                    />
+                  ) : (
+                    <button
+                      className="addstep-link"
+                      onClick={() => {
+                        setEditId(null);
+                        setAddStepTo(status);
+                      }}
+                    >
+                      + Add step
+                    </button>
+                  )}
+                </div>
+              );
+            })
           )}
         </div>
         <div className="modal-foot modal-foot-split">
@@ -680,18 +827,35 @@ export default function AdminDashboard() {
     }
   };
 
-  const moveEvent = async (trackingId: string, id: string, dir: "up" | "down") => {
-    const s = shipments.find((x) => x.trackingId === trackingId);
-    if (!s) return;
-    const i = s.events.findIndex((e) => e.id === id);
-    const j = dir === "up" ? i - 1 : i + 1;
-    if (i < 0 || j < 0 || j >= s.events.length) return;
-    const ids = s.events.map((e) => e.id);
-    [ids[i], ids[j]] = [ids[j], ids[i]];
+  const reorder = async (trackingId: string, orderedIds: string[]) => {
     try {
-      replace(await apiReorderEvents(trackingId, ids));
+      replace(await apiReorderEvents(trackingId, orderedIds));
     } catch (e) {
       setError((e as Error).message || "Failed to reorder steps.");
+    }
+  };
+
+  const addStatus = async (trackingId: string, name: string) => {
+    try {
+      replace(await apiAddStatus(trackingId, name));
+    } catch (e) {
+      setError((e as Error).message || "Failed to add status.");
+    }
+  };
+
+  const renameStatus = async (trackingId: string, name: string, newName: string) => {
+    try {
+      replace(await apiRenameStatus(trackingId, name, newName));
+    } catch (e) {
+      setError((e as Error).message || "Failed to rename status.");
+    }
+  };
+
+  const removeStatus = async (trackingId: string, name: string) => {
+    try {
+      replace(await apiDeleteStatus(trackingId, name));
+    } catch (e) {
+      setError((e as Error).message || "Failed to delete status.");
     }
   };
 
@@ -828,7 +992,10 @@ export default function AdminDashboard() {
           onAddEvent={addEvent}
           onUpdateEvent={updateEvent}
           onDeleteEvent={deleteEvent}
-          onMoveEvent={moveEvent}
+          onReorder={reorder}
+          onAddStatus={addStatus}
+          onRenameStatus={renameStatus}
+          onDeleteStatus={removeStatus}
           onDeleteShipment={removeShipment}
         />
       )}

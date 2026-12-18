@@ -57,6 +57,41 @@ export async function apiUpdateStatus(
   return data.shipment as Shipment;
 }
 
+export async function apiAddStatus(trackingId: string, name: string): Promise<Shipment> {
+  const data = await parse(
+    await fetch(`/api/shipments/${encodeURIComponent(trackingId)}/statuses`, {
+      method: "POST",
+      headers: jsonHeaders,
+      body: JSON.stringify({ name }),
+    }),
+  );
+  return data.shipment as Shipment;
+}
+
+export async function apiRenameStatus(
+  trackingId: string,
+  name: string,
+  newName: string,
+): Promise<Shipment> {
+  const data = await parse(
+    await fetch(
+      `/api/shipments/${encodeURIComponent(trackingId)}/statuses/${encodeURIComponent(name)}`,
+      { method: "PATCH", headers: jsonHeaders, body: JSON.stringify({ name: newName }) },
+    ),
+  );
+  return data.shipment as Shipment;
+}
+
+export async function apiDeleteStatus(trackingId: string, name: string): Promise<Shipment> {
+  const data = await parse(
+    await fetch(
+      `/api/shipments/${encodeURIComponent(trackingId)}/statuses/${encodeURIComponent(name)}`,
+      { method: "DELETE" },
+    ),
+  );
+  return data.shipment as Shipment;
+}
+
 export async function apiAddEvent(
   trackingId: string,
   ev: NewEventInput,
