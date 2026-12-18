@@ -4,7 +4,13 @@ import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import PageHead from "@/components/PageHead";
 import { apiTrack } from "@/lib/apiClient";
-import { stageTone, orderedStages, isDeliveredStatus, type Shipment } from "@/lib/types";
+import {
+  stageTone,
+  orderedStages,
+  isDeliveredStatus,
+  formatWeight,
+  type Shipment,
+} from "@/lib/types";
 
 function CheckIcon() {
   return (
@@ -239,7 +245,7 @@ export default function TrackExperience() {
               </div>
               <div className="detailrow">
                 <small>Size and weight</small>
-                <b>{result.weight || "Not provided"}</b>
+                <b>{formatWeight(result.weight) || "Not provided"}</b>
               </div>
               <div className="detailrow">
                 <small>Status</small>

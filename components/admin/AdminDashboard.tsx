@@ -6,6 +6,7 @@ import Logo from "@/components/Logo";
 import { adminTabCopy, type AdminTab } from "@/lib/sampleData";
 import {
   stageTone,
+  formatWeight,
   type Shipment,
   type ShipmentStatus,
   type NewEventInput,
@@ -384,7 +385,7 @@ function ViewShipmentModal({
             </div>
             <div>
               <small>Weight</small>
-              <b>{shipment.weight || "—"}</b>
+              <b>{formatWeight(shipment.weight) || "—"}</b>
             </div>
             <div>
               <small>Last update</small>

@@ -13,6 +13,13 @@ export function isDeliveredStatus(status: string): boolean {
   return status.toLowerCase() === "delivered";
 }
 
+// Append "kg" when the weight is a bare number; leave values with a unit as-is.
+export function formatWeight(weight: string): string {
+  const t = (weight || "").trim();
+  if (!t) return "";
+  return /^\d+(\.\d+)?$/.test(t) ? `${t} kg` : t;
+}
+
 // Palette (stone-* class suffixes) cycled across a shipment's status groups.
 const STAGE_TONES = ["transit", "delivery", "pickup", "delayed", "delivered"];
 
