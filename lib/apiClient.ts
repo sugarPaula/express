@@ -37,6 +37,12 @@ export async function apiCreateShipment(input: NewShipmentInput): Promise<Shipme
   return data.shipment as Shipment;
 }
 
+export async function apiDeleteShipment(trackingId: string): Promise<void> {
+  await parse(
+    await fetch(`/api/shipments/${encodeURIComponent(trackingId)}`, { method: "DELETE" }),
+  );
+}
+
 export async function apiUpdateStatus(
   trackingId: string,
   status: ShipmentStatus,

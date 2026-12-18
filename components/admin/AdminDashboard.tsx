@@ -23,6 +23,7 @@ import {
   apiUpdateEvent,
   apiDeleteEvent,
   apiReorderEvents,
+  apiDeleteShipment,
   apiLogout,
 } from "@/lib/apiClient";
 import { ADMIN_SESSION_KEY } from "./LoginForm";
@@ -323,6 +324,7 @@ function ViewShipmentModal({
   onUpdateEvent,
   onDeleteEvent,
   onMoveEvent,
+  onDeleteShipment,
 }: {
   shipment: Shipment;
   onClose: () => void;
@@ -331,9 +333,11 @@ function ViewShipmentModal({
   onUpdateEvent: (trackingId: string, id: string, patch: NewEventInput) => void;
   onDeleteEvent: (trackingId: string, id: string) => void;
   onMoveEvent: (trackingId: string, id: string, dir: "up" | "down") => void;
+  onDeleteShipment: (trackingId: string) => void;
 }) {
   const [adding, setAdding] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const events = shipment.events;
   const groups = orderedStages(events);
 
@@ -494,10 +498,32 @@ function ViewShipmentModal({
             </ul>
           )}
         </div>
-        <div className="modal-foot">
-          <button className="btn" onClick={onClose}>
-            Done
-          </button>
+        <div className="modal-foot modal-foot-split">
+          {confirmDelete ? (
+            <div className="confirm-del">
+              <span>Delete this shipment? This can’t be undone.</span>
+              <div className="confirm-del-actions">
+                <button className="btn ghost" onClick={() => setConfirmDelete(false)}>
+                  Cancel
+                </button>
+                <button
+                  className="btn danger"
+                  onClick={() => onDeleteShipment(shipment.trackingId)}
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <button className="btn-text-danger" onClick={() => setConfirmDelete(true)}>
+                Delete shipment
+              </button>
+              <button className="btn" onClick={onClose}>
+                Done
+              </button>
+            </>
+          )}
         </div>
       </div>
     </div>
@@ -669,6 +695,16 @@ export default function AdminDashboard() {
     }
   };
 
+  const removeShipment = async (trackingId: string) => {
+    try {
+      await apiDeleteShipment(trackingId);
+      setShipments((prev) => prev.filter((s) => s.trackingId !== trackingId));
+      setViewId(null);
+    } catch (e) {
+      setError((e as Error).message || "Failed to delete shipment.");
+    }
+  };
+
   useEffect(() => {
     let ok = false;
     try {
@@ -793,6 +829,7 @@ export default function AdminDashboard() {
           onUpdateEvent={updateEvent}
           onDeleteEvent={deleteEvent}
           onMoveEvent={moveEvent}
+          onDeleteShipment={removeShipment}
         />
       )}
     </div>

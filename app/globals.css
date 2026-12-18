@@ -150,6 +150,15 @@ th{background:#fafafa;color:#59616b}
 .modal-body .field{margin-bottom:14px}
 .modal-foot{display:flex;gap:10px;justify-content:flex-end;padding:16px 24px;border-top:1px solid var(--line);background:#fafbfc}
 .modal-foot .btn{padding:11px 20px}
+.modal-foot-split{justify-content:space-between}
+.btn.danger{background:#b91c1c}
+.btn.danger:hover{background:#9f1717}
+.btn-text-danger{background:none;border:0;color:#b91c1c;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer;padding:6px 2px}
+.btn-text-danger:hover{text-decoration:underline}
+.confirm-del{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;flex-wrap:wrap}
+.confirm-del span{font-size:13px;font-weight:600;color:#b91c1c}
+.confirm-del-actions{display:flex;gap:8px}
+.confirm-del-actions .btn{padding:9px 16px}
 .modal-lg{width:min(540px,100%)}
 .rowbtn{background:#fff;border:1px solid var(--line);color:var(--navy2);font-family:inherit;font-weight:700;font-size:12px;padding:7px 15px;border-radius:9px;cursor:pointer;transition:background-color .15s,border-color .15s}
 .rowbtn:hover{background:#f4f6f9;border-color:#c3ccd6}
