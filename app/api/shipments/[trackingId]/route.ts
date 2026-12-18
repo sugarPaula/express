@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { updateStatus, deleteShipment, hasDb } from "@/lib/db";
 import { isAdmin } from "@/lib/adminAuth";
-import { SHIPMENT_STATUSES, type ShipmentStatus } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -25,11 +24,12 @@ export async function PATCH(
   } catch {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
-  if (!(SHIPMENT_STATUSES as readonly string[]).includes(body.status || "")) {
-    return NextResponse.json({ error: "Invalid status" }, { status: 400 });
+  const status = (body.status || "").trim();
+  if (!status) {
+    return NextResponse.json({ error: "Status is required" }, { status: 400 });
   }
   try {
-    const shipment = await updateStatus(trackingId, body.status as ShipmentStatus);
+    const shipment = await updateStatus(trackingId, status);
     if (!shipment) return NextResponse.json({ error: "Not found" }, { status: 404 });
     return NextResponse.json({ shipment });
   } catch (e) {

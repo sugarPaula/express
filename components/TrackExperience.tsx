@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import PageHead from "@/components/PageHead";
 import { apiTrack } from "@/lib/apiClient";
-import { statusTone, orderedStages, type Shipment } from "@/lib/types";
+import { stageTone, orderedStages, type Shipment } from "@/lib/types";
 
 function CheckIcon() {
   return (
@@ -88,7 +88,9 @@ function Overview({ shipment }: { shipment: Shipment }) {
 
   return (
     <div className="ov">
-      <span className={`status stone-${statusTone[shipment.status]} ov-status`}>
+      <span
+        className={`status stone-${stageTone(shipment.status, shipment.statuses)} ov-status`}
+      >
         {shipment.status}
       </span>
 

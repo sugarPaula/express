@@ -197,7 +197,7 @@ export async function createShipment(
   const initialStatuses = JSON.stringify([firstEvent.stage]);
   await sql`
     INSERT INTO shipments (id, tracking_id, recipient, destination, service, weight, status, statuses)
-    VALUES (${id}, ${trackingId}, ${input.recipient}, ${input.destination}, ${input.service}, ${input.weight}, ${input.status}, ${initialStatuses})
+    VALUES (${id}, ${trackingId}, ${input.recipient}, ${input.destination}, ${input.service}, ${input.weight}, ${firstEvent.stage}, ${initialStatuses})
   `;
   await sql`
     INSERT INTO tracking_events (id, shipment_id, stage, title, location, at, timestamp, position)
@@ -240,6 +240,9 @@ export async function renameStatusGroup(
   const list = parseStatuses(row.statuses).map((s) => (s === oldName ? newName : s));
   await setStatuses(row.id, list);
   await sql`UPDATE tracking_events SET stage = ${newName} WHERE shipment_id = ${row.id} AND stage = ${oldName}`;
+  if (row.status === oldName) {
+    await sql`UPDATE shipments SET status = ${newName} WHERE id = ${row.id}`;
+  }
   const fresh = await shipmentRowByTracking(trackingId);
   return mapShipment(fresh!);
 }
@@ -255,6 +258,9 @@ export async function deleteStatusGroup(
   const list = parseStatuses(row.statuses).filter((s) => s !== name);
   await setStatuses(row.id, list);
   await sql`DELETE FROM tracking_events WHERE shipment_id = ${row.id} AND stage = ${name}`;
+  if (row.status === name) {
+    await sql`UPDATE shipments SET status = ${list[0] ?? ""} WHERE id = ${row.id}`;
+  }
   const fresh = await shipmentRowByTracking(trackingId);
   return mapShipment(fresh!);
 }

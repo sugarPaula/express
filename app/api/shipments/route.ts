@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createShipment, listShipments, hasDb } from "@/lib/db";
 import { isAdmin } from "@/lib/adminAuth";
 import { fmtDateTime, toInputValue } from "@/lib/datetime";
-import { SHIPMENT_STATUSES, type ShipmentStatus } from "@/lib/types";
+import { INITIAL_STATUS } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -35,7 +35,6 @@ export async function POST(req: Request) {
     destination?: string;
     service?: string;
     weight?: string;
-    status?: string;
   };
   try {
     body = await req.json();
@@ -46,9 +45,6 @@ export async function POST(req: Request) {
   if (!destination) {
     return NextResponse.json({ error: "Destination is required" }, { status: 400 });
   }
-  const status = (SHIPMENT_STATUSES as readonly string[]).includes(body.status || "")
-    ? (body.status as ShipmentStatus)
-    : "Awaiting pickup";
 
   try {
     const shipment = await createShipment(
@@ -57,10 +53,9 @@ export async function POST(req: Request) {
         destination,
         service: body.service || "Standard",
         weight: (body.weight || "").trim(),
-        status,
       },
       {
-        stage: "We've got it",
+        stage: INITIAL_STATUS,
         title: "Shipment booked",
         location: destination,
         at: toInputValue(),

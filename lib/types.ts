@@ -1,26 +1,17 @@
 // Shared domain types + constants for shipments and tracking.
 
-export const SHIPMENT_STATUSES = [
-  "Awaiting pickup",
-  "In transit",
-  "Out for delivery",
-  "Delivered",
-  "Delayed",
-] as const;
+// A shipment's status is one of the custom status groups the admin created.
+export type ShipmentStatus = string;
 
-export type ShipmentStatus = (typeof SHIPMENT_STATUSES)[number];
+// The first status group seeded when a shipment is created.
+export const INITIAL_STATUS = "We've got it";
 
-// Tone suffix used for status badge / select colouring (see .stone-* in globals.css).
-export const statusTone: Record<ShipmentStatus, string> = {
-  "Awaiting pickup": "pickup",
-  "In transit": "transit",
-  "Out for delivery": "delivery",
-  Delivered: "delivered",
-  Delayed: "delayed",
-};
-
-// Suggested status-group labels for tracking steps. Admins can also type their own.
+// Suggested status-group labels. Admins can also create their own.
 export const DEFAULT_STAGES = ["We've got it", "It's on its way", "Delivered"];
+
+export function isDeliveredStatus(status: string): boolean {
+  return status.toLowerCase() === "delivered";
+}
 
 // Palette (stone-* class suffixes) cycled across a shipment's status groups.
 const STAGE_TONES = ["transit", "delivery", "pickup", "delayed", "delivered"];
@@ -63,7 +54,6 @@ export type NewShipmentInput = {
   destination: string;
   service: string;
   weight: string;
-  status: ShipmentStatus;
 };
 
 export type NewEventInput = {

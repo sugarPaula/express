@@ -5,9 +5,7 @@ import { useRouter } from "next/navigation";
 import Logo from "@/components/Logo";
 import { adminTabCopy, type AdminTab } from "@/lib/sampleData";
 import {
-  statusTone,
   stageTone,
-  SHIPMENT_STATUSES,
   type Shipment,
   type ShipmentStatus,
   type NewEventInput,
@@ -97,23 +95,25 @@ function ShipmentTable({
               </td>
               <td>{s.service}</td>
               <td>
-                {onStatusChange ? (
+                {onStatusChange && s.statuses.length > 0 ? (
                   <select
-                    className={`status-select stone-${statusTone[s.status]}`}
+                    className={`status-select stone-${stageTone(s.status, s.statuses)}`}
                     value={s.status}
                     onChange={(e) =>
                       onStatusChange(s.trackingId, e.target.value as ShipmentStatus)
                     }
                     aria-label={`Status for ${s.trackingId}`}
                   >
-                    {SHIPMENT_STATUSES.map((st) => (
+                    {s.statuses.map((st) => (
                       <option key={st} value={st}>
                         {st}
                       </option>
                     ))}
                   </select>
                 ) : (
-                  <span className={`status stone-${statusTone[s.status]}`}>{s.status}</span>
+                  <span className={`status stone-${stageTone(s.status, s.statuses)}`}>
+                    {s.status || "—"}
+                  </span>
                 )}
               </td>
               <td style={{ whiteSpace: "nowrap", color: "var(--muted)" }}>{s.lastUpdate}</td>
@@ -138,14 +138,13 @@ function CreateShipmentModal({
 }: {
   onClose: () => void;
   onCreate: (
-    data: Omit<Shipment, "trackingId" | "lastUpdate" | "events" | "statuses">,
+    data: Omit<Shipment, "trackingId" | "lastUpdate" | "events" | "statuses" | "status">,
   ) => void;
 }) {
   const [recipient, setRecipient] = useState("");
   const [destination, setDestination] = useState("");
   const [service, setService] = useState("Standard");
   const [weight, setWeight] = useState("");
-  const [status, setStatus] = useState<ShipmentStatus>("Awaiting pickup");
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -155,7 +154,6 @@ function CreateShipmentModal({
       destination: destination.trim(),
       service,
       weight: weight.trim(),
-      status,
     });
   };
 
@@ -203,21 +201,9 @@ function CreateShipmentModal({
                 placeholder="e.g. 2.5 kg"
               />
             </div>
-            <div className="field">
-              <label>Initial status</label>
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value as ShipmentStatus)}
-              >
-                {SHIPMENT_STATUSES.map((st) => (
-                  <option key={st} value={st}>
-                    {st}
-                  </option>
-                ))}
-              </select>
-            </div>
             <p style={{ fontSize: 12, color: "var(--muted)", margin: "4px 0 0" }}>
-              A tracking ID is generated automatically.
+              A tracking ID is generated automatically, and the shipment starts at the
+              “{"We've got it"}” status. You can add more statuses and steps after creating it.
             </p>
           </div>
           <div className="modal-foot">
@@ -370,8 +356,8 @@ function ViewShipmentModal({
         <div className="modal-head">
           <div>
             <h3 style={{ marginBottom: 7 }}>{shipment.trackingId}</h3>
-            <span className={`status stone-${statusTone[shipment.status]}`}>
-              {shipment.status}
+            <span className={`status stone-${stageTone(shipment.status, shipment.statuses)}`}>
+              {shipment.status || "No status"}
             </span>
           </div>
           <button className="modal-x" onClick={onClose} aria-label="Close">
@@ -403,19 +389,26 @@ function ViewShipmentModal({
           </div>
 
           <div className="field" style={{ marginTop: 18 }}>
-            <label>Update status</label>
-            <select
-              value={shipment.status}
-              onChange={(e) =>
-                onStatusChange(shipment.trackingId, e.target.value as ShipmentStatus)
-              }
-            >
-              {SHIPMENT_STATUSES.map((st) => (
-                <option key={st} value={st}>
-                  {st}
-                </option>
-              ))}
-            </select>
+            <label>Current status</label>
+            {statuses.length > 0 ? (
+              <select
+                value={statuses.includes(shipment.status) ? shipment.status : ""}
+                onChange={(e) =>
+                  onStatusChange(shipment.trackingId, e.target.value as ShipmentStatus)
+                }
+              >
+                {!statuses.includes(shipment.status) && <option value="">Select a status…</option>}
+                {statuses.map((st) => (
+                  <option key={st} value={st}>
+                    {st}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <p style={{ color: "var(--muted)", fontSize: 13, margin: 0 }}>
+                Add a status below, then set the shipment’s current status here.
+              </p>
+            )}
           </div>
 
           <div className="steps-head">
@@ -692,12 +685,11 @@ function TabContent({
   onNewShipment: () => void;
   onView: (trackingId: string) => void;
 }) {
-  const count = (status: ShipmentStatus) => shipments.filter((s) => s.status === status).length;
+  const delivered = shipments.filter((s) => s.status.toLowerCase() === "delivered").length;
   const stats = [
     { label: "Total shipments", value: shipments.length },
-    { label: "In transit", value: count("In transit") },
-    { label: "Out for delivery", value: count("Out for delivery") },
-    { label: "Delivered", value: count("Delivered") },
+    { label: "In progress", value: shipments.length - delivered },
+    { label: "Delivered", value: delivered },
   ];
 
   if (tab === "overview") {
@@ -784,7 +776,6 @@ export default function AdminDashboard() {
     destination: string;
     service: string;
     weight: string;
-    status: ShipmentStatus;
   }) => {
     try {
       const created = await apiCreateShipment(data);
