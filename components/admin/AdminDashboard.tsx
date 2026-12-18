@@ -86,15 +86,17 @@ function ShipmentTable({
         <tbody>
           {shipments.map((s) => (
             <tr key={s.trackingId}>
-              <td style={{ fontWeight: 700 }}>{s.trackingId}</td>
-              <td>
+              <td data-label="Tracking ID" style={{ fontWeight: 700 }}>
+                {s.trackingId}
+              </td>
+              <td data-label="Destination">
                 <div style={{ fontWeight: 600 }}>{s.destination}</div>
                 {s.recipient && (
                   <div style={{ fontSize: 12, color: "var(--muted)" }}>{s.recipient}</div>
                 )}
               </td>
-              <td>{s.service}</td>
-              <td>
+              <td data-label="Service">{s.service}</td>
+              <td data-label="Status">
                 {onStatusChange && s.statuses.length > 0 ? (
                   <select
                     className={`status-select stone-${stageTone(s.status, s.statuses)}`}
@@ -116,9 +118,11 @@ function ShipmentTable({
                   </span>
                 )}
               </td>
-              <td style={{ whiteSpace: "nowrap", color: "var(--muted)" }}>{s.lastUpdate}</td>
+              <td data-label="Last update" style={{ whiteSpace: "nowrap", color: "var(--muted)" }}>
+                {s.lastUpdate}
+              </td>
               {onView && (
-                <td style={{ textAlign: "right" }}>
+                <td className="td-actions" style={{ textAlign: "right" }}>
                   <button className="rowbtn" onClick={() => onView(s.trackingId)}>
                     View
                   </button>
