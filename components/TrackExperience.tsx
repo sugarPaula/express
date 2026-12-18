@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import PageHead from "@/components/PageHead";
 import { apiTrack } from "@/lib/apiClient";
-import { stageTone, orderedStages, type Shipment } from "@/lib/types";
+import { stageTone, orderedStages, isDeliveredStatus, type Shipment } from "@/lib/types";
 
 function CheckIcon() {
   return (
@@ -40,30 +40,31 @@ function journeyGroups(shipment: Shipment) {
 
 function Journey({ shipment }: { shipment: Shipment }) {
   const groups = journeyGroups(shipment);
-  const isDelivered = shipment.status === "Delivered";
-  const done = groups.map((g) => shipment.events.some((e) => e.stage === g));
+  const currentIndex = groups.indexOf(shipment.status);
+  // A status is "reached" if it has steps, or it's at/before the current status.
+  const reached = groups.map(
+    (g, i) => shipment.events.some((e) => e.stage === g) || (currentIndex >= 0 && i <= currentIndex),
+  );
 
   return (
     <ol className="journey">
       {groups.map((group, i) => {
         const evs = shipment.events.filter((e) => e.stage === group);
-        const last = i === groups.length - 1;
+        const isCurrent = i === currentIndex;
         const delivered =
-          done[i] && (group.toLowerCase() === "delivered" || (last && isDelivered));
-        const lineOn = done[i + 1]; // segment leading into the next completed group
+          reached[i] && (isDeliveredStatus(group) || (isCurrent && isDeliveredStatus(shipment.status)));
+        const lineOn = reached[i + 1]; // segment leading into the next reached group
         return (
           <li
             key={group}
-            className={`jstage${done[i] ? " done" : ""}${delivered ? " delivered" : ""}${
-              lineOn ? " line-on" : ""
-            }`}
+            className={`jstage${reached[i] ? " done" : ""}${isCurrent ? " current" : ""}${
+              delivered ? " delivered" : ""
+            }${lineOn ? " line-on" : ""}`}
           >
             <span className="jnode">{delivered && <CheckIcon />}</span>
             <div className="jbody">
               <h3 className="jstage-title">{group}</h3>
-              {evs.length === 0 ? (
-                <p className="jpending">Pending</p>
-              ) : (
+              {evs.length > 0 ? (
                 evs.map((e) => (
                   <div className="jevent" key={e.id}>
                     <div className="jevent-title">{e.title}</div>
@@ -73,6 +74,10 @@ function Journey({ shipment }: { shipment: Shipment }) {
                     </div>
                   </div>
                 ))
+              ) : (
+                <p className="jpending">
+                  {isCurrent ? "Current status" : reached[i] ? "Completed" : "Pending"}
+                </p>
               )}
             </div>
           </li>
@@ -84,6 +89,9 @@ function Journey({ shipment }: { shipment: Shipment }) {
 
 function Overview({ shipment }: { shipment: Shipment }) {
   const groups = journeyGroups(shipment);
+  const currentIndex = groups.indexOf(shipment.status);
+  const reached = (g: string, i: number) =>
+    shipment.events.some((e) => e.stage === g) || (currentIndex >= 0 && i <= currentIndex);
   const latest = shipment.events[shipment.events.length - 1];
 
   return (
@@ -109,8 +117,8 @@ function Overview({ shipment }: { shipment: Shipment }) {
 
       {groups.length > 0 && (
         <ol className="ministeps">
-          {groups.map((g) => (
-            <li key={g} className={shipment.events.some((e) => e.stage === g) ? "done" : ""}>
+          {groups.map((g, i) => (
+            <li key={g} className={reached(g, i) ? "done" : ""}>
               <span className="mdot" />
               {g}
             </li>

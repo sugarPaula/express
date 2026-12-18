@@ -235,6 +235,7 @@ th{background:#fafafa;color:#59616b}
 .jstage:last-child::before{display:none}
 .jstage.line-on::before{background:var(--trackgreen)}
 .jstage.done .jnode{border-color:var(--trackgreen)}
+.jstage.current .jnode{background:var(--trackgreen);border-color:var(--trackgreen)}
 .jstage.delivered .jnode{background:var(--trackgreen);border-color:var(--trackgreen)}
 .jstage-title{font-size:16px;font-weight:800;margin:0 0 4px}
 .jstage.delivered .jstage-title{color:var(--trackgreen)}
