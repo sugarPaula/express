@@ -19,24 +19,27 @@ export const statusTone: Record<ShipmentStatus, string> = {
   Delayed: "delayed",
 };
 
-// Top-level journey stages shown on the public tracking page.
-export const TRACKING_STAGES = [
-  { key: "received", label: "We've got it" },
-  { key: "in_transit", label: "It's on its way" },
-  { key: "delivered", label: "Delivered" },
-] as const;
+// Suggested status-group labels for tracking steps. Admins can also type their own.
+export const DEFAULT_STAGES = ["We've got it", "It's on its way", "Delivered"];
 
-export type StageKey = (typeof TRACKING_STAGES)[number]["key"];
+// Palette (stone-* class suffixes) cycled across a shipment's status groups.
+const STAGE_TONES = ["transit", "delivery", "pickup", "delayed", "delivered"];
 
-export const stageLabel: Record<StageKey, string> = {
-  received: "We've got it",
-  in_transit: "It's on its way",
-  delivered: "Delivered",
-};
+// Distinct status groups in the order their steps first appear.
+export function orderedStages(events: { stage: string }[]): string[] {
+  const seen: string[] = [];
+  for (const e of events) if (!seen.includes(e.stage)) seen.push(e.stage);
+  return seen;
+}
+
+export function stageTone(stage: string, groups: string[]): string {
+  const i = groups.indexOf(stage);
+  return STAGE_TONES[(i < 0 ? 0 : i) % STAGE_TONES.length];
+}
 
 export type TrackingEvent = {
   id: string;
-  stage: StageKey;
+  stage: string; // status group, e.g. "It's on its way" (free-form)
   title: string;
   location: string;
   timestamp: string; // display string, e.g. "Tue 16 Dec, 7.05am"
@@ -48,6 +51,7 @@ export type Shipment = {
   recipient: string;
   destination: string;
   service: string;
+  weight: string;
   lastUpdate: string;
   status: ShipmentStatus;
   events: TrackingEvent[];
@@ -57,11 +61,12 @@ export type NewShipmentInput = {
   recipient: string;
   destination: string;
   service: string;
+  weight: string;
   status: ShipmentStatus;
 };
 
 export type NewEventInput = {
-  stage: StageKey;
+  stage: string;
   title: string;
   location: string;
   at: string;

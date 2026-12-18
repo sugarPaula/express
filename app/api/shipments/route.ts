@@ -34,6 +34,7 @@ export async function POST(req: Request) {
     recipient?: string;
     destination?: string;
     service?: string;
+    weight?: string;
     status?: string;
   };
   try {
@@ -55,10 +56,11 @@ export async function POST(req: Request) {
         recipient: (body.recipient || "").trim(),
         destination,
         service: body.service || "Standard",
+        weight: (body.weight || "").trim(),
         status,
       },
       {
-        stage: "received",
+        stage: "We've got it",
         title: "Shipment booked",
         location: destination,
         at: toInputValue(),

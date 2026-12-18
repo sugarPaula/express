@@ -7,7 +7,6 @@ import { randomUUID } from "crypto";
 import type {
   Shipment,
   ShipmentStatus,
-  StageKey,
   NewShipmentInput,
   NewEventInput,
 } from "./types";
@@ -39,10 +38,13 @@ function ensureSchema(): Promise<void> {
           recipient TEXT NOT NULL DEFAULT '',
           destination TEXT NOT NULL,
           service TEXT NOT NULL DEFAULT 'Standard',
+          weight TEXT NOT NULL DEFAULT '',
           status TEXT NOT NULL DEFAULT 'Awaiting pickup',
           created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
           updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
         )`;
+      // Keep existing databases in step with the current schema.
+      await sql`ALTER TABLE shipments ADD COLUMN IF NOT EXISTS weight TEXT NOT NULL DEFAULT ''`;
       await sql`
         CREATE TABLE IF NOT EXISTS tracking_events (
           id TEXT PRIMARY KEY,
@@ -85,6 +87,7 @@ type ShipmentRow = {
   recipient: string;
   destination: string;
   service: string;
+  weight: string;
   status: string;
   updated_at: string;
 };
@@ -110,11 +113,12 @@ async function mapShipment(row: ShipmentRow): Promise<Shipment> {
     recipient: row.recipient,
     destination: row.destination,
     service: row.service,
+    weight: row.weight ?? "",
     status: row.status as ShipmentStatus,
     lastUpdate: fmtLastUpdate(new Date(row.updated_at)),
     events: events.map((e) => ({
       id: e.id,
-      stage: e.stage as StageKey,
+      stage: e.stage,
       title: e.title,
       location: e.location,
       timestamp: e.timestamp,
@@ -126,7 +130,7 @@ async function mapShipment(row: ShipmentRow): Promise<Shipment> {
 async function shipmentRowByTracking(trackingId: string): Promise<ShipmentRow | null> {
   const sql = db();
   const rows = (await sql`
-    SELECT id, tracking_id, recipient, destination, service, status, updated_at
+    SELECT id, tracking_id, recipient, destination, service, weight, status, updated_at
     FROM shipments WHERE lower(tracking_id) = lower(${trackingId}) LIMIT 1
   `) as ShipmentRow[];
   return rows[0] ?? null;
@@ -143,7 +147,7 @@ export async function listShipments(): Promise<Shipment[]> {
   await ensureSchema();
   const sql = db();
   const rows = (await sql`
-    SELECT id, tracking_id, recipient, destination, service, status, updated_at
+    SELECT id, tracking_id, recipient, destination, service, weight, status, updated_at
     FROM shipments ORDER BY created_at DESC
   `) as ShipmentRow[];
   return Promise.all(rows.map(mapShipment));
@@ -170,8 +174,8 @@ export async function createShipment(
     trackingId = genTrackingId();
   }
   await sql`
-    INSERT INTO shipments (id, tracking_id, recipient, destination, service, status)
-    VALUES (${id}, ${trackingId}, ${input.recipient}, ${input.destination}, ${input.service}, ${input.status})
+    INSERT INTO shipments (id, tracking_id, recipient, destination, service, weight, status)
+    VALUES (${id}, ${trackingId}, ${input.recipient}, ${input.destination}, ${input.service}, ${input.weight}, ${input.status})
   `;
   await sql`
     INSERT INTO tracking_events (id, shipment_id, stage, title, location, at, timestamp, position)

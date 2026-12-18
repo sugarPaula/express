@@ -4,12 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import PageHead from "@/components/PageHead";
 import { apiTrack } from "@/lib/apiClient";
-import {
-  TRACKING_STAGES,
-  statusTone,
-  type Shipment,
-  type StageKey,
-} from "@/lib/types";
+import { statusTone, orderedStages, type Shipment } from "@/lib/types";
 
 function CheckIcon() {
   return (
@@ -37,39 +32,38 @@ function Chevron({ open }: { open: boolean }) {
 }
 
 function Journey({ shipment }: { shipment: Shipment }) {
-  const byStage = (k: StageKey) => shipment.events.filter((e) => e.stage === k);
-  const done = TRACKING_STAGES.map((s) => byStage(s.key).length > 0);
+  const groups = orderedStages(shipment.events);
+  const isDelivered = shipment.status === "Delivered";
 
   return (
     <ol className="journey">
-      {TRACKING_STAGES.map((stage, i) => {
-        const evs = byStage(stage.key);
-        const isDone = done[i];
-        const delivered = stage.key === "delivered" && isDone;
-        const lineOn = done[i + 1]; // segment leading to the next stage
+      {groups.map((group, i) => {
+        const evs = shipment.events.filter((e) => e.stage === group);
+        const last = i === groups.length - 1;
+        // The final group is the "delivered" node when the shipment is delivered,
+        // or when the group itself is literally named Delivered.
+        const delivered =
+          group.toLowerCase() === "delivered" || (last && isDelivered);
+        const lineOn = i < groups.length - 1; // all recorded groups are complete
         return (
           <li
-            key={stage.key}
-            className={`jstage${isDone ? " done" : ""}${delivered ? " delivered" : ""}${
+            key={group}
+            className={`jstage done${delivered ? " delivered" : ""}${
               lineOn ? " line-on" : ""
             }`}
           >
             <span className="jnode">{delivered && <CheckIcon />}</span>
             <div className="jbody">
-              <h3 className="jstage-title">{stage.label}</h3>
-              {evs.length === 0 ? (
-                <p className="jpending">Pending</p>
-              ) : (
-                evs.map((e) => (
-                  <div className="jevent" key={e.id}>
-                    <div className="jevent-title">{e.title}</div>
-                    <div className="jevent-meta">
-                      {e.location ? `${e.location} • ` : ""}
-                      {e.timestamp}
-                    </div>
+              <h3 className="jstage-title">{group}</h3>
+              {evs.map((e) => (
+                <div className="jevent" key={e.id}>
+                  <div className="jevent-title">{e.title}</div>
+                  <div className="jevent-meta">
+                    {e.location ? `${e.location} • ` : ""}
+                    {e.timestamp}
                   </div>
-                ))
-              )}
+                </div>
+              ))}
             </div>
           </li>
         );
@@ -79,13 +73,8 @@ function Journey({ shipment }: { shipment: Shipment }) {
 }
 
 function Overview({ shipment }: { shipment: Shipment }) {
-  const ordered = TRACKING_STAGES.flatMap((s) =>
-    shipment.events.filter((e) => e.stage === s.key),
-  );
-  const latest = ordered[ordered.length - 1];
-  const done = TRACKING_STAGES.map(
-    (s) => shipment.events.filter((e) => e.stage === s.key).length > 0,
-  );
+  const groups = orderedStages(shipment.events);
+  const latest = shipment.events[shipment.events.length - 1];
 
   return (
     <div className="ov">
@@ -106,14 +95,16 @@ function Overview({ shipment }: { shipment: Shipment }) {
         <p className="jpending">No tracking updates yet.</p>
       )}
 
-      <ol className="ministeps">
-        {TRACKING_STAGES.map((s, i) => (
-          <li key={s.key} className={done[i] ? "done" : ""}>
-            <span className="mdot" />
-            {s.label}
-          </li>
-        ))}
-      </ol>
+      {groups.length > 0 && (
+        <ol className="ministeps">
+          {groups.map((g) => (
+            <li key={g} className="done">
+              <span className="mdot" />
+              {g}
+            </li>
+          ))}
+        </ol>
+      )}
     </div>
   );
 }
@@ -225,6 +216,10 @@ export default function TrackExperience() {
               <div className="detailrow">
                 <small>Service and features</small>
                 <b>{result.service}</b>
+              </div>
+              <div className="detailrow">
+                <small>Size and weight</small>
+                <b>{result.weight || "Not provided"}</b>
               </div>
               <div className="detailrow">
                 <small>Status</small>

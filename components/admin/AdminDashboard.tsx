@@ -6,12 +6,12 @@ import Logo from "@/components/Logo";
 import { adminTabCopy, type AdminTab } from "@/lib/sampleData";
 import {
   statusTone,
-  stageLabel,
-  TRACKING_STAGES,
+  stageTone,
+  orderedStages,
+  DEFAULT_STAGES,
   SHIPMENT_STATUSES,
   type Shipment,
   type ShipmentStatus,
-  type StageKey,
   type NewEventInput,
 } from "@/lib/types";
 import { fmtDateTime, toInputValue } from "@/lib/datetime";
@@ -140,6 +140,7 @@ function CreateShipmentModal({
   const [recipient, setRecipient] = useState("");
   const [destination, setDestination] = useState("");
   const [service, setService] = useState("Standard");
+  const [weight, setWeight] = useState("");
   const [status, setStatus] = useState<ShipmentStatus>("Awaiting pickup");
 
   const submit = (e: React.FormEvent) => {
@@ -149,6 +150,7 @@ function CreateShipmentModal({
       recipient: recipient.trim(),
       destination: destination.trim(),
       service,
+      weight: weight.trim(),
       status,
     });
   };
@@ -190,6 +192,14 @@ function CreateShipmentModal({
               </select>
             </div>
             <div className="field">
+              <label>Weight</label>
+              <input
+                value={weight}
+                onChange={(e) => setWeight(e.target.value)}
+                placeholder="e.g. 2.5 kg"
+              />
+            </div>
+            <div className="field">
               <label>Initial status</label>
               <select
                 value={status}
@@ -220,29 +230,32 @@ function CreateShipmentModal({
   );
 }
 
-type StepDraft = { stage: StageKey; title: string; location: string; at: string };
+type StepDraft = { stage: string; title: string; location: string; at: string };
 
 function StepEditor({
   initial,
+  groups,
   onSave,
   onCancel,
 }: {
   initial: StepDraft;
+  groups: string[];
   onSave: (ev: NewEventInput) => void;
   onCancel: () => void;
 }) {
   const [draft, setDraft] = useState<StepDraft>(initial);
   const set = (k: keyof StepDraft, v: string) => setDraft((d) => ({ ...d, [k]: v }));
+  const options = Array.from(new Set([...groups, ...DEFAULT_STAGES]));
 
   return (
     <form
       className="step-form"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!draft.title.trim()) return;
+        if (!draft.title.trim() || !draft.stage.trim()) return;
         const at = draft.at || toInputValue();
         onSave({
-          stage: draft.stage,
+          stage: draft.stage.trim(),
           title: draft.title.trim(),
           location: draft.location.trim(),
           at,
@@ -251,14 +264,19 @@ function StepEditor({
       }}
     >
       <div className="field">
-        <label>Stage</label>
-        <select value={draft.stage} onChange={(e) => set("stage", e.target.value)}>
-          {TRACKING_STAGES.map((s) => (
-            <option key={s.key} value={s.key}>
-              {s.label}
-            </option>
+        <label>Status group *</label>
+        <input
+          list="stage-options"
+          value={draft.stage}
+          onChange={(e) => set("stage", e.target.value)}
+          placeholder="Pick one or type a new status"
+          required
+        />
+        <datalist id="stage-options">
+          {options.map((s) => (
+            <option key={s} value={s} />
           ))}
-        </select>
+        </datalist>
       </div>
       <div className="field">
         <label>Step title *</label>
@@ -317,6 +335,7 @@ function ViewShipmentModal({
   const [adding, setAdding] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   const events = shipment.events;
+  const groups = orderedStages(events);
 
   const startAdd = () => {
     setEditId(null);
@@ -350,6 +369,10 @@ function ViewShipmentModal({
             <div>
               <small>Service</small>
               <b>{shipment.service}</b>
+            </div>
+            <div>
+              <small>Weight</small>
+              <b>{shipment.weight || "—"}</b>
             </div>
             <div>
               <small>Last update</small>
@@ -386,7 +409,13 @@ function ViewShipmentModal({
 
           {adding && (
             <StepEditor
-              initial={{ stage: "in_transit", title: "", location: "", at: toInputValue() }}
+              groups={groups}
+              initial={{
+                stage: groups[groups.length - 1] ?? "It's on its way",
+                title: "",
+                location: "",
+                at: toInputValue(),
+              }}
               onSave={(ev) => {
                 onAddEvent(shipment.trackingId, ev);
                 setAdding(false);
@@ -405,6 +434,7 @@ function ViewShipmentModal({
                 editId === e.id ? (
                   <li key={e.id}>
                     <StepEditor
+                      groups={groups}
                       initial={{
                         stage: e.stage,
                         title: e.title,
@@ -421,7 +451,9 @@ function ViewShipmentModal({
                 ) : (
                   <li key={e.id} className="step">
                     <div className="step-main">
-                      <span className={`stagetag stage-${e.stage}`}>{stageLabel[e.stage]}</span>
+                      <span className={`stagetag stone-${stageTone(e.stage, groups)}`}>
+                        {e.stage}
+                      </span>
                       <div>
                         <div className="step-title">{e.title}</div>
                         <div className="step-meta">
@@ -578,6 +610,7 @@ export default function AdminDashboard() {
     recipient: string;
     destination: string;
     service: string;
+    weight: string;
     status: ShipmentStatus;
   }) => {
     try {

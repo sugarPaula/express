@@ -2,12 +2,10 @@ import { NextResponse } from "next/server";
 import { addEvent, hasDb } from "@/lib/db";
 import { isAdmin } from "@/lib/adminAuth";
 import { fmtDateTime } from "@/lib/datetime";
-import { TRACKING_STAGES, type NewEventInput, type StageKey } from "@/lib/types";
+import type { NewEventInput } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-
-const STAGE_KEYS = TRACKING_STAGES.map((s) => s.key) as readonly string[];
 
 export function parseEvent(body: {
   stage?: string;
@@ -18,7 +16,7 @@ export function parseEvent(body: {
 }): NewEventInput | null {
   const title = (body.title || "").trim();
   if (!title) return null;
-  const stage = (STAGE_KEYS.includes(body.stage || "") ? body.stage : "in_transit") as StageKey;
+  const stage = (body.stage || "").trim() || "It's on its way";
   const at = body.at || "";
   const timestamp =
     body.timestamp || (at ? fmtDateTime(new Date(at)) : fmtDateTime());
