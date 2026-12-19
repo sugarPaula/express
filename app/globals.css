@@ -10,6 +10,7 @@
 .links a.active,.links a:hover{color:var(--red)}
 .nav-actions{display:flex;align-items:center;gap:14px;font-weight:700;font-size:13px}
 .btn{background:var(--red);border:0;color:#fff;padding:13px 24px;border-radius:30px;font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:not-allowed}
 .btn:hover{background:#b91c2a}
 .btn.secondary{background:#fff;color:var(--ink);border:1px solid #aeb4bc}
 .btn.dark{background:var(--navy)}

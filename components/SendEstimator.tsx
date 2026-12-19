@@ -7,9 +7,18 @@ const DESTINATIONS = ["Within the country", "International"];
 
 export default function SendEstimator() {
   const [size, setSize] = useState(SIZES[0]);
+  const [destination, setDestination] = useState(DESTINATIONS[0]);
+  const [fromPostcode, setFromPostcode] = useState("");
+  const [toPostcode, setToPostcode] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
+
+  const canCalculate =
+    size.trim() !== "" &&
+    destination.trim() !== "" &&
+    fromPostcode.trim() !== "" &&
+    toPostcode.trim() !== "";
 
   const submitEmail = (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,7 +50,7 @@ export default function SendEstimator() {
         </div>
         <div className="field">
           <label>Destination</label>
-          <select>
+          <select value={destination} onChange={(e) => setDestination(e.target.value)}>
             {DESTINATIONS.map((d) => (
               <option key={d}>{d}</option>
             ))}
@@ -49,14 +58,27 @@ export default function SendEstimator() {
         </div>
         <div className="field">
           <label>From postcode</label>
-          <input placeholder="e.g. 100001" />
+          <input
+            value={fromPostcode}
+            onChange={(e) => setFromPostcode(e.target.value)}
+            placeholder="e.g. 100001"
+          />
         </div>
         <div className="field">
           <label>To postcode</label>
-          <input placeholder="e.g. 900001" />
+          <input
+            value={toPostcode}
+            onChange={(e) => setToPostcode(e.target.value)}
+            placeholder="e.g. 900001"
+          />
         </div>
       </div>
-      <button className="btn" style={{ marginTop: 18 }} onClick={() => setShowModal(true)}>
+      <button
+        className="btn"
+        style={{ marginTop: 18 }}
+        onClick={() => setShowModal(true)}
+        disabled={!canCalculate}
+      >
         Calculate postage
       </button>
 
