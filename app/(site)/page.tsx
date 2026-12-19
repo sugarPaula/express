@@ -51,52 +51,88 @@ export default function HomePage() {
             </p>
             <div className="svcgrid">
               <div className="svc2 svc-red">
+                <div className="svc-photo">
+                  <img
+                    src="https://images.unsplash.com/photo-1607130232670-52123ba5be5c?auto=format&fit=crop&w=800&q=70"
+                    alt="Express courier on a motorcycle"
+                    loading="lazy"
+                  />
+                </div>
                 <h3>Express delivery</h3>
                 <p>Time-critical parcels moved at top speed with priority handling.</p>
                 <Link className="pill-btn pill-outline" href="/send">
                   Start shipping <span className="chev">»</span>
                 </Link>
-                <span className="ico-xl" aria-hidden="true">⚡</span>
               </div>
               <div className="svc2 svc-navy">
+                <div className="svc-photo">
+                  <img
+                    src="https://images.unsplash.com/photo-1566576721346-d4a3b4eaeb55?auto=format&fit=crop&w=800&q=70"
+                    alt="Courier handing over a parcel"
+                    loading="lazy"
+                  />
+                </div>
                 <h3>Standard parcel</h3>
                 <p>Reliable everyday delivery at a price that works for you.</p>
                 <Link className="pill-btn pill-outline" href="/send">
                   Start shipping <span className="chev">»</span>
                 </Link>
-                <span className="ico-xl" aria-hidden="true">▣</span>
               </div>
               <div className="svc2 svc-teal">
+                <div className="svc-photo">
+                  <img
+                    src="https://images.unsplash.com/photo-1590496793907-4d66e2994b4d?auto=format&fit=crop&w=800&q=70"
+                    alt="Container ship loading at a port"
+                    loading="lazy"
+                  />
+                </div>
                 <h3>International</h3>
                 <p>Send parcels across borders with customs guidance built in.</p>
                 <Link className="pill-btn pill-outline" href="/send">
                   Start shipping <span className="chev">»</span>
                 </Link>
-                <span className="ico-xl" aria-hidden="true">🌍</span>
               </div>
               <div className="svc2 svc-orange">
+                <div className="svc-photo">
+                  <img
+                    src="https://images.unsplash.com/photo-1786081061970-a7b1f22b5e4b?auto=format&fit=crop&w=800&q=70"
+                    alt="Freight truck carrying cargo containers"
+                    loading="lazy"
+                  />
+                </div>
                 <h3>Road freight</h3>
                 <p>Bulk road freight that reaches its destination with precision.</p>
                 <Link className="pill-btn pill-outline" href="/send">
                   Start shipping <span className="chev">»</span>
                 </Link>
-                <span className="ico-xl" aria-hidden="true">🚚</span>
               </div>
               <div className="svc2 svc-purple">
+                <div className="svc-photo">
+                  <img
+                    src="https://images.unsplash.com/photo-1773831045376-fda26aab8fbb?auto=format&fit=crop&w=800&q=70"
+                    alt="Cargo being loaded onto an aircraft"
+                    loading="lazy"
+                  />
+                </div>
                 <h3>Air cargo</h3>
                 <p>Fast international air freight for when time matters most.</p>
                 <Link className="pill-btn pill-outline" href="/send">
                   Start shipping <span className="chev">»</span>
                 </Link>
-                <span className="ico-xl" aria-hidden="true">✈</span>
               </div>
               <div className="svc2 svc-green">
+                <div className="svc-photo">
+                  <img
+                    src="https://images.unsplash.com/photo-1645736315000-6f788915923b?auto=format&fit=crop&w=800&q=70"
+                    alt="Forklift in a logistics warehouse"
+                    loading="lazy"
+                  />
+                </div>
                 <h3>Business shipping</h3>
                 <p>Volume rates, scheduled pickups and fulfilment for growing teams.</p>
                 <Link className="pill-btn pill-outline" href="/help">
                   Start shipping <span className="chev">»</span>
                 </Link>
-                <span className="ico-xl" aria-hidden="true">▤</span>
               </div>
             </div>
           </div>
